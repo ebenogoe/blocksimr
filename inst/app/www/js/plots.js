@@ -15,14 +15,14 @@
   const emptyEl = document.getElementById('bsr-plot-empty');
 
   bar.innerHTML =
-    '<div class="bsr-menu-wrap"><button type="button" class="bsr-btn bsr-tb" id="bsr-pm-metrics" title="Choose the metrics to plot">' + BSR.icon('metrics') + 'Metrics' + BSR.icon('caret', 'bsr-caret') + '</button>' +
+    '<div class="bsr-menu-wrap"><button type="button" class="bsr-btn bsr-tb" id="bsr-pm-metrics" title="Choose the metrics to plot">' + BSR.icon('metrics') + '<span class="bsr-tb-label">Metrics</span>' + BSR.icon('caret', 'bsr-caret') + '</button>' +
     '<div class="bsr-menu bsr-checklist" id="bsr-pm-metrics-menu"></div></div>' +
-    '<div class="bsr-menu-wrap"><button type="button" class="bsr-btn bsr-tb" id="bsr-pm-series" title="Choose the populations to plot">' + BSR.icon('series') + 'Series' + BSR.icon('caret', 'bsr-caret') + '</button>' +
+    '<div class="bsr-menu-wrap"><button type="button" class="bsr-btn bsr-tb" id="bsr-pm-series" title="Choose the populations to plot">' + BSR.icon('series') + '<span class="bsr-tb-label">Series</span>' + BSR.icon('caret', 'bsr-caret') + '</button>' +
     '<div class="bsr-menu bsr-checklist" id="bsr-pm-series-menu"></div></div>' +
     '<div class="bsr-seg" role="group" aria-label="Layout">' +
-    '<button type="button" class="bsr-btn bsr-tb" data-layout="panels" title="One panel per metric">' + BSR.icon('panels') + 'Panels</button>' +
-    '<button type="button" class="bsr-btn bsr-tb" data-layout="single" title="All metrics on one chart">' + BSR.icon('single') + 'One chart</button></div>' +
-    '<div class="bsr-menu-wrap"><button type="button" class="bsr-btn bsr-tb" id="bsr-pm-opts" title="Plot options">' + BSR.icon('options') + 'Options' + BSR.icon('caret', 'bsr-caret') + '</button>' +
+    '<button type="button" class="bsr-btn bsr-tb" data-layout="panels" title="One panel per metric">' + BSR.icon('panels') + '<span class="bsr-tb-label">Panels</span></button>' +
+    '<button type="button" class="bsr-btn bsr-tb" data-layout="single" title="All metrics on one chart">' + BSR.icon('single') + '<span class="bsr-tb-label">One chart</span></button></div>' +
+    '<div class="bsr-menu-wrap"><button type="button" class="bsr-btn bsr-tb" id="bsr-pm-opts" title="Plot options">' + BSR.icon('options') + '<span class="bsr-tb-label">Options</span>' + BSR.icon('caret', 'bsr-caret') + '</button>' +
     '<div class="bsr-menu bsr-form" id="bsr-pm-opts-menu">' +
     '<label class="bsr-check"><input type="checkbox" data-opt="points"> Show points</label>' +
     '<label class="bsr-check"><input type="checkbox" data-opt="sharedY"> Same y-axis range in all panels</label>' +
@@ -30,11 +30,13 @@
     '<label class="bsr-check"><input type="checkbox" data-opt="history"> Show previous runs (dashed) for comparison</label>' +
     '<div class="bsr-row"><button type="button" class="bsr-btn bsr-outline" id="bsr-pm-clear">Clear run history</button></div>' +
     '</div></div>' +
-    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-format" title="Edit titles, labels, fonts, axes, colours and figure size">' + BSR.icon('format') + 'Format…</button>' +
+    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-format" title="Edit titles, labels, fonts, axes, colours and figure size">' + BSR.icon('format') + '<span class="bsr-tb-label">Format…</span></button>' +
     '<span class="bsr-spacer"></span>' +
     '<span class="bsr-runlabel" id="bsr-runlabel"></span>' +
-    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-png" title="Save the plot as a PNG image">' + BSR.icon('image') + 'PNG</button>' +
-    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-csv" title="Save the plotted numbers as CSV">' + BSR.icon('table') + 'CSV</button>';
+    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-png" title="Save the plot as a PNG image">' + BSR.icon('image') + '<span class="bsr-tb-label">PNG</span></button>' +
+    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-csv" title="Save the plotted numbers as CSV">' + BSR.icon('table') + '<span class="bsr-tb-label">CSV</span></button>';
+
+  bar.querySelectorAll('button[title]').forEach((btn) => btn.setAttribute('aria-label', btn.title));
 
   const S = () => (BSR.settings && BSR.settings.plot) || BSR.PLOT_DEFAULTS;
   const $ = (id) => document.getElementById(id);

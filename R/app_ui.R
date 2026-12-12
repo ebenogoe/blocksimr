@@ -19,7 +19,7 @@ app_ui <- function(www) {
         lapply(seq_along(tabs), function(i)
           tags$button(type = "button", role = "tab", id = paste0(ids[i], "-tab"),
                       class = if (i == 1) "bsr-tab active" else "bsr-tab",
-                      `data-target` = ids[i], names(tabs)[i]))),
+                      `data-target` = ids[i], title = names(tabs)[i], names(tabs)[i]))),
       tags$div(class = "bsr-tabbody",
         lapply(seq_along(tabs), function(i)
           tags$div(id = ids[i], role = "tabpanel",
