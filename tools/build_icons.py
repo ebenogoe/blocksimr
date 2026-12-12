@@ -15,7 +15,7 @@ MAP = {  # app name -> Lucide name
     "panels": "layout-grid", "single": "chart-line", "options": "sliders-horizontal",
     "image": "image-down", "table": "sheet", "unpack": "package-open", "caret": "chevron-down",
     "link": "external-link", "csv": "file-spreadsheet", "rdata": "database", "zip": "file-archive",
-    "plotfile": "file-image",
+    "plotfile": "file-image", "undo": "undo-2", "redo": "redo-2",
     # template illustrations
     "blocks": "blocks", "repeat": "repeat", "gain": "trending-up", "measure": "ruler", "select": "filter",
     "cross": "git-merge", "random": "dices", "pop": "users", "loss": "trending-down", "dna": "dna",

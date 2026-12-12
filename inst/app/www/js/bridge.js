@@ -87,7 +87,20 @@
       ws.scroll(-bb.left * ws.scale + 30, -bb.top * ws.scale + 30);
     });
     BSR.showProperties(null, lastProblems);
+    setTimeout(() => { ws.clearUndo(); syncUndo(); }, 0); // a freshly opened project has nothing to undo
   }
+
+  // ---- Undo / redo buttons: enabled when Blockly has something to undo or redo ----
+  const undoBtn = $('bsr-undo');
+  const redoBtn = $('bsr-redo');
+  function syncUndo() {
+    undoBtn.disabled = ws.getUndoStack().length === 0;
+    redoBtn.disabled = ws.getRedoStack().length === 0;
+  }
+  undoBtn.addEventListener('click', () => { ws.undo(false); syncUndo(); });
+  redoBtn.addEventListener('click', () => { ws.undo(true); syncUndo(); });
+  ws.addChangeListener(syncUndo);
+
   BSR.newBlank = function () { state.fileHandle = null; loadWorkspace(EMPTY, null, null); };
 
   // ---- Live refresh: code pane, problems, properties ----

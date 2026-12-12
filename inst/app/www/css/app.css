@@ -399,3 +399,7 @@ kbd { font: 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line);
 .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground { fill: #f3f6f9; }
 .blocklyFlyoutButtonShadow { display: none; }
 .blocklyFlyoutButton .blocklyText { fill: #1f2328; font-weight: 500; }
+
+/* Icon-only top bar buttons (undo, redo) */
+.bsr-icon-btn { padding-left: 7px; padding-right: 7px; }
+.bsr-icon-btn:disabled .bsr-ico { color: #b6bdc5; }
