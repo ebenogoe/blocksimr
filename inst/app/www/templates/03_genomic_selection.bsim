@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Genomic selection with RR-BLUP",
- "description": "Each cycle, train an RR-BLUP model on the phenotyped population, predict EBVs from SNP genotypes, and select on EBVs.",
+ "description": "Each cycle, an RR-BLUP model trained on the phenotyped population predicts breeding values from SNP genotypes for selection.",
  "level": "Intermediate",
  "order": 3,
  "learn": [

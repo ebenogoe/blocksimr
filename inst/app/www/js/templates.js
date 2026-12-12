@@ -14,7 +14,7 @@
   BSR.alphasimrVersion = BSR.alphasimrVersion || BSR.info.alphasimr;
 
   const EMPTY = { file: '', title: 'Empty project', level: '', learn: [],
-    description: 'Only the start block. Build your own scheme from the palette.' };
+    description: 'The start block only.' };
 
   BSR.loadTemplate = async function (file) {
     if (!file) { BSR.newBlank(); return true; }
@@ -38,7 +38,6 @@
         '<span class="bsr-tpl-titles"><span class="bsr-tpl-title">' +
           esc(t.title).replace(/(\S+-\S+)/g, '<span class="bsr-nowrap">$1</span>') + '</span>' +
         (t.level ? '<span class="bsr-tpl-level">' + esc(t.level) + '</span>' : '') + '</span>' +
-        (il.repeat ? '<span class="bsr-tpl-rep">' + icon('repeat') + esc(il.repeat) + '</span>' : '') +
       '</span>' +
       '<span class="bsr-tpl-desc">' + esc(t.description) + '</span>' +
       '<span class="bsr-tpl-flow">' + flow + '</span>' +
@@ -65,8 +64,7 @@
     const items = [EMPTY].concat(BSR.templates);
     const body = document.createElement('div');
     body.className = 'bsr-templates';
-    body.innerHTML = '<p class="bsr-lead">Start from a ready-made breeding scheme and change it, or start empty. ' +
-      'Every template runs as it is: open one and press <b>Run</b>.</p>' + cardsHtml(items);
+    body.innerHTML = cardsHtml(items);
     bindCards(body, items, opts.after);
     BSR.ui.modal({ title: 'New project', body: body, wide: true, buttons: [{ label: 'Cancel' }] });
   };
@@ -77,19 +75,19 @@
     const i = BSR.info;
     const body = document.createElement('div');
     body.className = 'bsr-start';
-    const act = (go, ic, label, note) => '<button type="button" class="bsr-start-act" data-go="' + go + '">' + icon(ic) +
-      '<span>' + label + (note ? '<small>' + note + '</small>' : '') + '</span></button>';
+    const act = (go, ic, label) => '<button type="button" class="bsr-start-act" data-go="' + go + '">' + icon(ic) +
+      '<span>' + label + '</span></button>';
     body.innerHTML =
       '<aside class="bsr-start-side">' +
         '<img class="bsr-start-logo" src="bsr/img/logo.svg" alt="blocksimr logo" width="104" height="120">' +
-        '<p class="bsr-start-tagline">Build breeding-program simulations by snapping blocks together. ' +
-        'Behind every block is real AlphaSimR code, and that code is always one tab away.</p>' +
+        '<p class="bsr-start-tagline">A visual editor for designing breeding-program simulations in AlphaSimR. ' +
+        'Each block corresponds to AlphaSimR code, which is shown in full and can be exported as an R script.</p>' +
         '<div class="bsr-start-group">Start</div>' +
         act('blank', 'new', 'New empty project') +
         act('open', 'open', 'Open a project…') +
         '<div class="bsr-start-group">Learn</div>' +
-        act('tour', 'tour', 'Take the guided tour', 'Two minutes around the screen') +
-        act('lessons', 'lesson', 'Lessons', 'Build and run a program yourself') +
+        act('tour', 'tour', 'Take the guided tour') +
+        act('lessons', 'lesson', 'Lessons') +
         '<div class="bsr-start-foot">' +
           '<label class="bsr-check"><input type="checkbox" id="bsr-start-show"> Show this page at startup</label>' +
           '<div class="bsr-start-ver">blocksimr ' + esc(i.app || '') + ' · AlphaSimR ' + esc(i.alphasimr || '') + ' · R ' + esc(i.r || '') + '</div>' +
@@ -97,7 +95,6 @@
       '</aside>' +
       '<section class="bsr-start-main">' +
         '<div class="bsr-start-head">Start from a template</div>' +
-        '<p class="bsr-start-sub">Every template runs as it is: open one, press Run, then change it.</p>' +
         cardsHtml(items) +
       '</section>';
     const show = body.querySelector('#bsr-start-show');
@@ -141,8 +138,8 @@
       '<h4>Author</h4>' +
       '<p><b>Ebenezer Ogoe</b><br>PhD student, Department of Agronomy and Horticulture, University of Nebraska-Lincoln<br>' +
       'Rice Lab (Dr Brian Rice)</p>' +
-      '<p>blocksimr was built to make breeding simulations accessible to students, breeders and researchers ' +
-      'who do not write R: you design the program with blocks, and the app writes and runs the AlphaSimR code.</p>' +
+      '<p>blocksimr lets students, breeders and researchers design and run AlphaSimR simulations without writing R. ' +
+      'Programs are built from blocks; blocksimr generates, runs and exports the corresponding AlphaSimR script.</p>' +
       '<p class="bsr-about-links">' + ext(REPO, 'Source code on GitHub') + ext(REPO + '/issues', 'Report a problem or suggest a feature') + '</p>' +
 
       '<h4>How it works</h4>' +
@@ -158,8 +155,8 @@
         'They do not contain results: open the project and run it again.</li>' +
         '<li><b>Export</b> saves the R script, the results as CSV, the plot, the R objects (.RData) or all of it in one .zip. The R script runs in any R session with AlphaSimR installed ' +
         '(the small metric-tracking helpers are included). Keep it with your results as the exact record of what was simulated.</li>' +
-        '<li>Populations live in memory. Thousands of individuals with dense SNP chips over many cycles can need several GB of RAM ' +
-        'and minutes per run; start small and scale up.</li>' +
+        '<li>Populations are held in memory. Large simulations (thousands of individuals, dense SNP chips, many cycles) ' +
+        'can need several GB of RAM and minutes per run.</li>' +
       '</ul>' +
 
       '<h4>Citing</h4>' +

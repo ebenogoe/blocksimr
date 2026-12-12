@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Genetic drift: small vs large population",
- "description": "No selection at all: random mating in a population of 20 and one of 200 for 20 generations. Diversity drains away much faster in the small one.",
+ "description": "Random mating without selection in populations of 20 and 200 for 20 generations. Heterozygosity declines faster in the smaller one.",
  "level": "Beginner",
  "order": 2,
  "learn": [

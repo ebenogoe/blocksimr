@@ -72,13 +72,9 @@
 
   const plotEl = () => $('bsr-plot');
   const hasPlot = () => { const p = plotEl(); return !!(window.Plotly && p && p.data && p.data.length); };
+  // the figure as set up in the plot editor (size in inches, dpi, fonts)
   async function plotBlob(format) {
-    const p = plotEl();
-    const url = await Plotly.toImage(p, {
-      format: format, scale: format === 'png' ? 2 : 1,
-      width: Math.max(p.clientWidth, 900), height: Math.max(p.clientHeight, 560),
-    });
-    return (await fetch(url)).blob();
+    return (await fetch(await BSR.plotImage(format))).blob();
   }
 
   // ---- zip (stored, no compression: CSV and RData are small next to the effort) ------
@@ -218,16 +214,19 @@
       b.title = ok === true ? '' : ok;
     });
   });
-  menu.addEventListener('click', async (e) => {
-    const it = e.target.closest('[data-action]');
-    if (!it || it.disabled) return;
-    BSR.ui.closeMenus();
+  BSR.runExport = async function (action) {
     try {
-      await ACTIONS[it.dataset.action]();
+      await ACTIONS[action]();
     } catch (err) {
       alert('Could not export: ' + err.message);
     } finally {
       document.body.classList.remove('bsr-exporting');
     }
+  };
+  menu.addEventListener('click', (e) => {
+    const it = e.target.closest('[data-action]');
+    if (!it || it.disabled) return;
+    BSR.ui.closeMenus();
+    BSR.runExport(it.dataset.action);
   });
 })();

@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Animal breeding with sires and dams",
- "description": "Individuals are male or female. Each generation the best 10 males and best 50 females are mated; few sires keep Ne low.",
+ "description": "Separate sexes: each generation the 10 best males are mated with the 50 best females. The few sires limit Ne.",
  "level": "Intermediate",
  "order": 6,
  "learn": [

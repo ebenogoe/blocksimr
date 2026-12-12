@@ -8,7 +8,7 @@
 
   BSR.runs = [];
   BSR.PLOT_DEFAULTS = { metrics: null, series: null, layout: 'panels', sharedY: false, points: true,
-    history: false, allTraits: true, title: '', xlab: 'Cycle' };
+    history: false, allTraits: true, title: '', xlab: 'Cycle', style: {} };
 
   const bar = document.getElementById('bsr-plotbar');
   const plotEl = document.getElementById('bsr-plot');
@@ -28,10 +28,9 @@
     '<label class="bsr-check"><input type="checkbox" data-opt="sharedY"> Same y-axis range in all panels</label>' +
     '<label class="bsr-check"><input type="checkbox" data-opt="allTraits"> Show every trait (multi-trait runs)</label>' +
     '<label class="bsr-check"><input type="checkbox" data-opt="history"> Show previous runs (dashed) for comparison</label>' +
-    '<label class="bsr-field">Title<input type="text" data-opt="title" placeholder="(none)"></label>' +
-    '<label class="bsr-field">X-axis label<input type="text" data-opt="xlab"></label>' +
     '<div class="bsr-row"><button type="button" class="bsr-btn bsr-outline" id="bsr-pm-clear">Clear run history</button></div>' +
     '</div></div>' +
+    '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-format" title="Edit titles, labels, fonts, axes, colours and figure size">' + BSR.icon('format') + 'Format…</button>' +
     '<span class="bsr-spacer"></span>' +
     '<span class="bsr-runlabel" id="bsr-runlabel"></span>' +
     '<button type="button" class="bsr-btn bsr-tb" id="bsr-pm-png" title="Save the plot as a PNG image">' + BSR.icon('image') + 'PNG</button>' +
@@ -142,25 +141,68 @@
     return out;
   }
 
-  BSR.drawPlot = function () {
-    if (!window.Plotly) return;
-    const data = selectedRows();
-    const has = BSR.runs.length > 0;
-    emptyEl.style.display = data.length ? 'none' : '';
-    if (has && !data.length) emptyEl.textContent = 'Nothing selected: choose metrics and series in the toolbar.';
-    else if (!has) emptyEl.textContent = 'No results yet. Add a “track metrics” block (Measure) inside your loop and press Run.';
-    if (!data.length) { Plotly.purge(plotEl); return; }
+  // ---- figure ---------------------------------------------------------------------
+  // Style settings (BSR.settings.plot.style) are in print units: text sizes and line
+  // widths in points, the exported figure in inches at a chosen dpi. One CSS pixel is
+  // 1/96 inch, so the pane, the editor preview and the exported file all agree.
+  BSR.STYLE_DEFAULTS = {
+    font: 'Segoe UI', color: '#24292e', titleSize: 10.5, axisSize: 9, tickSize: 8.5, panelSize: 9,
+    legendSize: 8.5, panelBold: true, titleAlign: 'left', subtitle: '', ylab: '', labels: {},
+    panelTitle: 'above', grid: 'both', gridColor: '#e6e8eb', gridDash: 'solid', axisLine: true,
+    axisColor: '#c8ccd1', box: false, ticks: 'outside', yZero: false, logY: false,
+    xMin: null, xMax: null, yMin: null, yMax: null, bg: '#ffffff',
+    palette: 'default', series: {}, lineWidth: 1.5, markerSize: 4, symbol: 'circle',
+    legend: 'bottom', widthIn: 6.5, heightIn: 4, dpi: 300,
+  };
+  BSR.PALETTES = {
+    default: { label: 'blocksimr', colors: PALETTE },
+    okabe: { label: 'Okabe-Ito (colour-blind safe)', colors: ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00', '#56B4E9', '#000000', '#F0E442'] },
+    tableau: { label: 'Tableau 10', colors: ['#4E79A7', '#F28E2B', '#E15759', '#76B7B2', '#59A14F', '#EDC948', '#B07AA1', '#FF9DA7', '#9C755F', '#BAB0AC'] },
+    viridis: { label: 'Viridis', colors: ['#440154', '#3B528B', '#21908C', '#5DC963', '#B5DE2B', '#FDE725'] },
+    grey: { label: 'Greyscale (line styles differ)', colors: ['#000000', '#4d4d4d', '#808080', '#a6a6a6'] },
+  };
+  BSR.FONTS = ['Segoe UI', 'Arial', 'Helvetica', 'Calibri', 'Times New Roman', 'Georgia', 'Cambria',
+    'Palatino Linotype', 'Garamond', 'Courier New', 'Consolas'];
+  const SERIF = ['Times New Roman', 'Georgia', 'Cambria', 'Palatino Linotype', 'Garamond'];
+  const DASHES = ['solid', 'dash', 'dot', 'dashdot'];
+  const PX = 96 / 72; // points -> CSS pixels
 
-    const set = S();
+  BSR.plotStyle = function (set) {
+    const st = Object.assign({}, BSR.STYLE_DEFAULTS, (set || S()).style || {});
+    st.labels = Object.assign({}, (set || S()).style && (set || S()).style.labels);
+    st.series = Object.assign({}, (set || S()).style && (set || S()).style.series);
+    return st;
+  };
+  const fontStack = (f) => '"' + f + '", ' + (SERIF.indexOf(f) >= 0 ? 'serif' : /Courier|Consolas/.test(f) ? 'monospace' : 'Arial, sans-serif');
+  const num = (v) => v === null || v === undefined || v === '' || isNaN(Number(v)) ? null : Number(v);
+  BSR.plotLabel = (stat, st) => (st.labels[stat] || '').trim() || BSR.metricLabel(stat);
+  // colour and line style of a series: user choice, else the palette in order
+  BSR.seriesLook = function (name, index, st) {
+    const pal = (BSR.PALETTES[st.palette] || BSR.PALETTES.default).colors;
+    const own = st.series[name] || {};
+    return {
+      color: own.color || pal[index % pal.length],
+      dash: own.dash || (st.palette === 'grey' ? DASHES[Math.floor(index / pal.length + index) % DASHES.length] : 'solid'),
+      symbol: own.symbol || st.symbol,
+      width: num(own.width) || st.lineWidth,
+    };
+  };
+
+  // opts: {width, height (CSS px), set (plot settings), rows (optional data), forExport}
+  BSR.plotFigure = function (opts) {
+    const set = opts.set || S();
+    const st = BSR.plotStyle(set);
+    const data = opts.rows || selectedRows();
+    if (!data.length) return null;
     const order = BSR.METRICS.map((m) => m.id);
     const stats = uniq(data.map((x) => x.stat)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    const seriesAll = available().series;
+    const seriesAll = opts.rows ? uniq(data.map((x) => x.series)) : available().series;
     const multiTrait = uniq(data.map((x) => x.trait)).length > 1;
     const panels = set.layout === 'panels' ? stats : ['all'];
     const n = panels.length;
     // fewest columns that still leave each panel ~100px tall, within the width
-    const width = plotEl.clientWidth || 600;
-    const height = plotEl.clientHeight || 400;
+    const width = opts.width || 600;
+    const height = opts.height || 400;
     const maxCols = Math.max(1, Math.min(n, Math.floor(width / 230)));
     let cols = 1;
     while (cols < maxCols && (height - 90) / Math.ceil(n / cols) < 100) cols++;
@@ -178,72 +220,132 @@
       const x = g.x;
       const pi = panels.indexOf(g.panel);
       const ax = pi === 0 ? '' : String(pi + 1);
-      const si = seriesAll.indexOf(x.series);
+      const look = BSR.seriesLook(x.series, seriesAll.indexOf(x.series), st);
       let name = x.series;
-      if (set.layout !== 'panels' && stats.length > 1) name = BSR.metricLabel(x.stat) + ' · ' + name;
+      if (set.layout !== 'panels' && stats.length > 1) name = BSR.plotLabel(x.stat, st) + ' · ' + name;
       if (multiTrait) name += ' · trait ' + x.trait;
       if (!x.isCurrent) name += ' · ' + x.run.label;
-      const legendKey = name;
-      const showlegend = !shownInLegend[legendKey];
-      shownInLegend[legendKey] = true;
+      const showlegend = !shownInLegend[name];
+      shownInLegend[name] = true;
       g.rows.sort((a, b) => a.step - b.step);
-      const dashes = ['solid', 'dot', 'dash', 'dashdot'];
+      let dash = look.dash;
+      if (!x.isCurrent) dash = 'dot';
+      else if (multiTrait && !(st.series[x.series] || {}).dash) dash = DASHES[(x.trait - 1) % DASHES.length];
       return {
         type: 'scatter', mode: set.points ? 'lines+markers' : 'lines',
         x: g.rows.map((r) => r.step), y: g.rows.map((r) => r.value),
-        name: name, legendgroup: legendKey, showlegend: showlegend,
+        name: name, legendgroup: name, showlegend: showlegend,
         xaxis: 'x' + ax, yaxis: 'y' + ax,
-        line: { color: PALETTE[si % PALETTE.length], width: x.isCurrent ? 2 : 1.5,
-          dash: x.isCurrent ? (multiTrait ? dashes[(x.trait - 1) % 4] : 'solid') : 'dot' },
-        marker: { size: 5 }, opacity: x.isCurrent ? 1 : 0.55,
+        line: { color: look.color, width: (x.isCurrent ? look.width : look.width * 0.75) * PX, dash: dash },
+        marker: { size: st.markerSize * PX, symbol: look.symbol, color: look.color },
+        opacity: x.isCurrent ? 1 : 0.55,
         connectgaps: false,
-        hovertemplate: '%{y:.4g}<extra>' + esc(name) + ' · ' + esc(BSR.metricLabel(x.stat)) + '</extra>',
+        hovertemplate: '%{y:.4g}<extra>' + esc(name) + ' · ' + esc(BSR.plotLabel(x.stat, st)) + '</extra>',
       };
     });
 
     // cycles are whole numbers: no 1.5 ticks on short runs
     const maxStep = Math.max.apply(null, data.map((x) => x.step));
     const xTicks = maxStep <= 12 ? { dtick: 1, tick0: 0 } : { tickformat: 'd' };
-    const axisStyle = { gridcolor: '#e6e8eb', zerolinecolor: '#c8ccd1', linecolor: '#c8ccd1', ticks: 'outside', tickcolor: '#c8ccd1' };
+    const font = { family: fontStack(st.font), size: st.tickSize * PX, color: st.color };
+    const axisStyle = {
+      showgrid: false, zeroline: false, automargin: true,
+      showline: !!st.axisLine, linecolor: st.axisColor, linewidth: 1, mirror: st.box ? true : false,
+      ticks: st.ticks, tickcolor: st.axisColor, ticklen: 4,
+      tickfont: { size: st.tickSize * PX }, gridcolor: st.gridColor, griddash: st.gridDash,
+      title: { font: { size: st.axisSize * PX } },
+    };
+    const xGrid = st.grid === 'both' || st.grid === 'x';
+    const yGrid = st.grid === 'both' || st.grid === 'y';
+    const title = (set.title || '').trim();
+    const sub = (st.subtitle || '').trim();
+    const legend = {
+      bottom: { orientation: 'h', x: 0, xanchor: 'left', y: -0.14, yanchor: 'top' },
+      top: { orientation: 'h', x: 0, xanchor: 'left', y: 1.02, yanchor: 'bottom' },
+      right: { orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top' },
+      inside: { orientation: 'v', x: 0.01, xanchor: 'left', y: 0.99, yanchor: 'top', bgcolor: 'rgba(255,255,255,0.85)',
+        bordercolor: st.axisColor, borderwidth: 1 },
+    }[st.legend];
     const layout = {
-      margin: { l: 56, r: 14, t: (set.title ? 44 : 22) + (n > 1 ? 4 : 0), b: 44 },
-      font: { family: '"Segoe UI", system-ui, sans-serif', size: 12, color: '#24292e' },
-      paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-      showlegend: true, legend: { orientation: 'h', y: -0.12, yanchor: 'top', x: 0 },
+      width: opts.forExport ? width : undefined, height: opts.forExport ? height : undefined,
+      // room for the title (and subtitle), then for the panel titles above the top row
+      margin: { l: 10, r: 14, b: 10, pad: 0,
+        t: (title ? 12 + st.titleSize * PX * (sub ? 2.3 : 1.25) : 4) + (n > 1 && st.panelTitle === 'above' ? st.panelSize * PX + 12 : 10) },
+      font: font,
+      paper_bgcolor: st.bg, plot_bgcolor: st.bg,
+      showlegend: !!legend, legend: Object.assign({ font: { size: st.legendSize * PX } }, legend || {}),
       hovermode: 'closest',
       annotations: [],
     };
-    if (set.title) layout.title = { text: esc(set.title), x: 0.01, xanchor: 'left', font: { size: 14 } };
-    if (n > 1) layout.grid = { rows: nrows, columns: cols, pattern: 'independent', xgap: 0.12, ygap: 0.28 };
+    if (title) {
+      layout.title = { text: esc(title) + (sub ? '<br><span style="font-size:' + (st.titleSize * PX * 0.8).toFixed(1) + 'px;font-weight:normal">' + esc(sub) + '</span>' : ''),
+        x: st.titleAlign === 'center' ? 0.5 : 0.01, xanchor: st.titleAlign === 'center' ? 'center' : 'left',
+        y: 1 - 8 / height, yanchor: 'top', yref: 'container', font: { size: st.titleSize * PX } };
+    }
+    if (n > 1) layout.grid = { rows: nrows, columns: cols, pattern: 'independent', xgap: 0.12, ygap: st.panelTitle === 'above' ? 0.3 : 0.22 };
+    const xRange = num(st.xMin) !== null || num(st.xMax) !== null ? { range: [num(st.xMin), num(st.xMax)], autorange: false } : {};
+    const yRange = num(st.yMin) !== null && num(st.yMax) !== null && !st.logY ? { range: [num(st.yMin), num(st.yMax)], autorange: false } : {};
+    const yTitle = (p) => {
+      if (n === 1) return (st.ylab || '').trim() || (p !== 'all' ? BSR.plotLabel(p, st) : stats.length === 1 ? BSR.plotLabel(stats[0], st) : '');
+      return st.panelTitle === 'axis' ? BSR.plotLabel(p, st) : '';
+    };
     panels.forEach((p, i) => {
       const ax = i === 0 ? '' : String(i + 1);
       const onBottomRow = Math.floor(i / cols) === nrows - 1 || i + cols >= n;
       // all panels share the cycle axis: only the bottom row repeats its numbers
-      layout['xaxis' + ax] = Object.assign({ title: onBottomRow ? { text: esc(set.xlab || ''), standoff: 4 } : undefined,
-        showticklabels: onBottomRow || n === 1 }, axisStyle, xTicks, i > 0 ? { matches: 'x' } : {});
-      layout['yaxis' + ax] = Object.assign({}, axisStyle,
-        set.sharedY && i > 0 ? { matches: 'y' } : {},
-        n === 1 && p !== 'all' ? { title: { text: esc(BSR.metricLabel(p)) } } : {});
-      if (n > 1) {
-        layout.annotations.push({ text: '<b>' + esc(BSR.metricLabel(p)) + '</b>', showarrow: false,
+      layout['xaxis' + ax] = Object.assign({}, axisStyle, xTicks, xRange, { showgrid: xGrid,
+        title: { text: onBottomRow ? esc(set.xlab || '') : '', standoff: 4, font: { size: st.axisSize * PX } },
+        showticklabels: onBottomRow || n === 1 }, i > 0 ? { matches: 'x' } : {});
+      layout['yaxis' + ax] = Object.assign({}, axisStyle, yRange, { showgrid: yGrid,
+        title: { text: esc(yTitle(p)), font: { size: st.axisSize * PX } },
+        rangemode: st.yZero ? 'tozero' : 'normal', type: st.logY ? 'log' : 'linear' },
+        set.sharedY && i > 0 ? { matches: 'y' } : {});
+      if (n > 1 && st.panelTitle === 'above') {
+        const t = esc(BSR.plotLabel(p, st));
+        layout.annotations.push({ text: st.panelBold ? '<b>' + t + '</b>' : t, showarrow: false,
           xref: 'x' + ax + ' domain', yref: 'y' + ax + ' domain', x: 0, y: 1.02, xanchor: 'left', yanchor: 'bottom',
-          font: { size: 12 } });
+          font: { size: st.panelSize * PX } });
       }
     });
-    if (n === 1 && panels[0] === 'all' && stats.length === 1) layout.yaxis.title = { text: esc(BSR.metricLabel(stats[0])) };
+    return { data: traces, layout: layout };
+  };
 
-    Plotly.react(plotEl, traces, layout, {
+  // the exported figure: the size, dpi and fonts set in the plot editor
+  BSR.plotExportSize = function (set) {
+    const st = BSR.plotStyle(set);
+    const w = Math.round((num(st.widthIn) || 6.5) * 96);
+    const h = Math.round((num(st.heightIn) || 4) * 96);
+    return { width: w, height: h, scale: Math.max(1, (num(st.dpi) || 300) / 96), dpi: num(st.dpi) || 300 };
+  };
+  BSR.plotImage = async function (format) {
+    const sz = BSR.plotExportSize();
+    const fig = BSR.plotFigure({ width: sz.width, height: sz.height, forExport: true });
+    if (!fig) return null;
+    return Plotly.toImage(fig, { format: format, width: sz.width, height: sz.height, scale: format === 'png' ? sz.scale : 1 });
+  };
+
+  BSR.drawPlot = function () {
+    if (!window.Plotly) return;
+    const has = BSR.runs.length > 0;
+    const fig = BSR.plotFigure({ width: plotEl.clientWidth || 600, height: plotEl.clientHeight || 400 });
+    emptyEl.style.display = fig ? 'none' : '';
+    if (has && !fig) emptyEl.textContent = 'Nothing selected: choose metrics and series in the toolbar.';
+    else if (!has) emptyEl.textContent = 'No results yet. Add a “track metrics” block (Measure) inside the loop and press Run.';
+    if (!fig) { Plotly.purge(plotEl); return; }
+    Plotly.react(plotEl, fig.data, fig.layout, {
       displaylogo: false, responsive: true,
       modeBarButtonsToRemove: ['select2d', 'lasso2d', 'toImage', 'autoScale2d'],
     });
   };
+  BSR.plotSelectedRows = selectedRows;
+  BSR.plotAvailable = available;
 
   // ---- export ----------------------------------------------------------------------
   $('bsr-pm-png').addEventListener('click', () => {
     if (!plotEl.data || !plotEl.data.length) return;
-    Plotly.downloadImage(plotEl, { format: 'png', width: Math.max(plotEl.clientWidth, 900),
-      height: Math.max(plotEl.clientHeight, 560), scale: 2, filename: BSR.projectBaseName() + '-plot' });
+    BSR.runExport('plot-png');
   });
+  $('bsr-pm-format').addEventListener('click', () => BSR.showPlotEditor());
   $('bsr-pm-csv').addEventListener('click', () => {
     const data = selectedRows();
     if (!data.length) return;

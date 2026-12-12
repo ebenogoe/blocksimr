@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Phenotypic recurrent selection",
- "description": "Select the best 10 of 100 individuals on their phenotype, cross them, and repeat for 10 cycles.",
+ "description": "Each cycle, the 10 individuals with the highest phenotypes out of 100 are selected and intercrossed, for 10 cycles.",
  "level": "Beginner",
  "order": 1,
  "learn": [

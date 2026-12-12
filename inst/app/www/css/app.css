@@ -280,8 +280,6 @@ kbd { font: 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line);
 }
 .bsr-flow-sep { display: inline-flex; color: #b6bcc4; }
 .bsr-flow-sep .bsr-ico { width: 11px; height: 11px; }
-.bsr-tpl-rep { margin-left: auto; align-self: flex-start; flex: none; display: inline-flex; align-items: center; gap: 4px; padding-top: 2px; font-size: 11.5px; color: var(--acc); font-weight: 600; white-space: nowrap; }
-.bsr-tpl-rep .bsr-ico { width: 11px; height: 11px; }
 
 /* ---- Start page ---- */
 .bsr-dialog.bsr-start-dlg { width: min(1000px, 95vw); height: min(640px, 88vh); max-height: none; }
@@ -403,3 +401,39 @@ kbd { font: 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line);
 /* Icon-only top bar buttons (undo, redo) */
 .bsr-icon-btn { padding-left: 7px; padding-right: 7px; }
 .bsr-icon-btn:disabled .bsr-ico { color: #b6bdc5; }
+
+/* ---- Plot editor (Format plot) ---- */
+.bsr-dialog.bsr-pe-dlg { width: min(1180px, 96vw); height: min(720px, 90vh); max-height: 90vh; }
+.bsr-pe-dlg .bsr-dialog-body { padding: 0; overflow: hidden; flex: 1; min-height: 0; }
+.bsr-pe { display: flex; height: 100%; min-height: 0; }
+.bsr-pe-left { width: 440px; flex: 0 0 440px; display: flex; flex-direction: column; border-right: 1px solid var(--line-soft); min-height: 0; }
+.bsr-pe-top { display: flex; align-items: center; gap: 8px; padding: 8px 10px 0; border-bottom: 1px solid var(--line-soft); }
+.bsr-pe-tabs { display: flex; flex: 1; gap: 2px; }
+.bsr-pe-tabs button { font: inherit; font-size: 12px; padding: 5px 8px; border: 1px solid transparent; border-bottom: 0; background: none; color: var(--muted); border-radius: 3px 3px 0 0; margin-bottom: -1px; }
+.bsr-pe-tabs button.on { background: #fff; color: var(--text); border-color: var(--line-soft); border-bottom: 1px solid #fff; }
+.bsr-pe-tabs button:hover:not(.on) { color: var(--text); }
+.bsr-pe-preset { font: inherit; font-size: 12px; height: 24px; margin-bottom: 5px; border: 1px solid var(--line); border-radius: 3px; background: #fff; }
+.bsr-pe-page { overflow: auto; padding: 4px 12px 12px; flex: 1; min-height: 0; }
+.bsr-pe-g { border: 0; border-top: 1px solid var(--line-soft); margin: 10px 0 0; padding: 6px 0 0; }
+.bsr-pe-page .bsr-pe-g:first-child { border-top: 0; }
+.bsr-pe-g legend { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 0 6px 0 0; }
+.bsr-pe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.bsr-pe-f { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); min-width: 0; }
+.bsr-pe-f.wide { grid-column: 1 / -1; }
+.bsr-pe-f input, .bsr-pe-f select { font: inherit; font-size: 13px; color: var(--text); height: 26px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; background: #fff; min-width: 0; }
+.bsr-pe-f input[type=color], .bsr-pe-series input[type=color] { padding: 1px 2px; width: 52px; cursor: default; }
+.bsr-pe-c { grid-column: 1 / -1; font-size: 12px; margin: 1px 0; }
+.bsr-pe-series { width: 100%; border-collapse: collapse; font-size: 12px; }
+.bsr-pe-series th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 4px; }
+.bsr-pe-series td { padding: 3px 4px; border-top: 1px solid var(--line-soft); }
+.bsr-pe-series td:first-child { max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bsr-pe-series select, .bsr-pe-series input[type=number] { font: inherit; font-size: 12px; height: 24px; border: 1px solid var(--line); border-radius: 3px; background: #fff; }
+.bsr-pe-series input[type=number] { width: 54px; padding: 0 4px; }
+.bsr-pe-series select { max-width: 92px; }
+.bsr-pe-series input[type=color] { width: 40px; }
+.bsr-pe-series .bsr-btn { height: 22px; padding: 0 6px; font-size: 11px; }
+.bsr-pe-px { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+.bsr-pe-right { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #eceef1; }
+.bsr-pe-cap { font-size: 12px; color: var(--muted); padding: 8px 12px 0; }
+.bsr-pe-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.bsr-pe-paper { position: absolute; left: 8px; top: 8px; transform-origin: 0 0; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }

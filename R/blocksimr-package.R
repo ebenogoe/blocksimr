@@ -1,7 +1,7 @@
 #' blocksimr: block-based editor for AlphaSimR breeding simulations
 #'
-#' Build 'AlphaSimR' breeding program simulations by snapping blocks together.
-#' Every block stands for real 'AlphaSimR' code: the editor shows the generated
+#' A visual block editor for designing 'AlphaSimR' breeding program simulations.
+#' Each block corresponds to 'AlphaSimR' code: the editor shows the generated
 #' R script as you build, runs it in a background R session, and plots the
 #' tracked metrics. The script can be exported and run without blocksimr.
 #'

@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Compare phenotypic and genomic selection",
- "description": "Two breeding programs start from the same population: one selects on phenotypes, the other on genomic EBVs. Both are tracked on the same plots.",
+ "description": "Phenotypic and genomic selection applied to the same founder population, tracked on the same plots.",
  "level": "Intermediate",
  "order": 4,
  "learn": [

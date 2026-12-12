@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Inbred line development with doubled haploids",
- "description": "Cross inbred parents, make doubled-haploid lines from each F1, test the lines in a replicated trial, and recycle the best lines as new parents.",
+ "description": "Inbred parents are crossed, doubled-haploid lines from each F1 are tested in a replicated trial, and the best are recycled.",
  "level": "Intermediate",
  "order": 5,
  "learn": [

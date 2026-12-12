@@ -2,7 +2,7 @@
  "format": "blocksimr",
  "version": 1,
  "title": "Quick start: two recipe blocks",
- "description": "A whole breeding program in two blocks: set up a crop population, then 10 cycles of phenotypic selection. Right-click a recipe and choose Unpack to see the blocks it is made of.",
+ "description": "A complete program in two recipe blocks: population setup and 10 cycles of phenotypic selection. Unpack a recipe to see its blocks.",
  "level": "Beginner",
  "order": 0,
  "learn": [

@@ -85,7 +85,7 @@ app_ui <- function(www) {
     "Plots" = tags$div(class = "bsr-fill bsr-plotwrap",
                        tags$div(id = "bsr-plotbar", class = "bsr-toolbar"),
                        tags$div(id = "bsr-plot-empty", class = "bsr-empty",
-                         "No results yet. Add a \u201ctrack metrics\u201d block (Measure) inside your loop and press Run."),
+                         "No results yet. Add a \u201ctrack metrics\u201d block (Measure) inside the loop and press Run."),
                        tags$div(id = "bsr-plot")),
     "Populations" = tags$div(class = "bsr-scroll bsr-tables",
                              shiny::tableOutput("pops_table"),
@@ -119,7 +119,7 @@ app_ui <- function(www) {
     tags$script(src = "bsr/blockly/msg/en.js"),
     tags$script(src = "bsrplotly/plotly-latest.min.js"),
     lapply(c("spec", "icons", "blocks", "generator_r", "recipes", "validate", "toolbox", "layout", "ui",
-             "metrics", "plots", "props", "templates", "tour", "lessons", "multiselect", "founderforge", "bridge", "export"),
+             "metrics", "plots", "plotedit", "props", "templates", "tour", "lessons", "multiselect", "founderforge", "bridge", "export"),
            function(f) tags$script(src = sprintf("bsr/js/%s.js?v=%s", f, v)))
   )
 }

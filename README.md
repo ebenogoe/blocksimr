@@ -2,13 +2,13 @@
 
 # blocksimr
 
-**Build breeding-program simulations by snapping blocks together.**
+**A visual block editor for designing breeding-program simulations in AlphaSimR.**
 
-blocksimr is a visual, block-based editor for [AlphaSimR](https://cran.r-project.org/package=AlphaSimR),
-in the spirit of Scratch. You design a breeding program with blocks: founders, traits, crosses,
-selection, genomic prediction and loops over cycles. The app writes the equivalent AlphaSimR R code,
-runs it in a background R session and plots the results. You do not need to know R. If you do, the
-generated script is always one tab away and can be exported.
+blocksimr is a block-based editor for [AlphaSimR](https://cran.r-project.org/package=AlphaSimR).
+A breeding program is composed from blocks for founders, traits, crosses, selection, genomic
+prediction and loops over cycles. blocksimr generates the equivalent AlphaSimR script, runs it in a
+background R session and plots the results. No R programming is required; the generated script is
+shown in full and can be exported and run without blocksimr.
 
 ![The blocksimr start page](man/figures/start-page.png)
 
@@ -24,6 +24,8 @@ generated script is always one tab away and can be exported.
 - **Export results** of the last run: tracked metrics, population summaries and individual records (CSV), the plot (PNG or SVG), the R objects (.RData), or everything in one .zip with a README.
 - **Tracked metrics** (genetic mean and variance, heritability, Ne, heterozygosity, prediction
   accuracy and more), plotted per cycle, with earlier runs kept for comparison.
+- **Plot editor** for titles, axis labels, typeface and text sizes (pt), grid and axes, series colours
+  and line styles, legend position, and the exported figure size (inches) and resolution (dpi).
 - **Problem checks** before running, and run-time errors traced back to the block that caused them.
 - **Templates, a guided tour and hands-on lessons** for first-time users.
 
