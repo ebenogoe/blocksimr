@@ -116,7 +116,7 @@ app_ui <- function(www) {
     tags$script(src = "bsr/blockly/msg/en.js"),
     tags$script(src = "bsrplotly/plotly-latest.min.js"),
     lapply(c("spec", "icons", "blocks", "generator_r", "recipes", "validate", "toolbox", "layout", "ui",
-             "metrics", "plots", "props", "templates", "tour", "lessons", "bridge", "export"),
+             "metrics", "plots", "props", "templates", "tour", "lessons", "multiselect", "bridge", "export"),
            function(f) tags$script(src = sprintf("bsr/js/%s.js?v=%s", f, v)))
   )
 }

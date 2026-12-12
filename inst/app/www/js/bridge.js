@@ -24,8 +24,10 @@
     trashcan: true,
     sounds: false,
     oneBasedIndex: true,
+    plugins: { blockDragger: BSR.MultiDragger },
   });
   BSR.workspace = ws;
+  BSR.initMultiSelect(ws);
   ws.addChangeListener(Blockly.Events.disableOrphans);
 
   const EMPTY = {
@@ -276,7 +278,9 @@
         body: '<table class="bsr-kv bsr-keys">' + [
           ['Ctrl+Enter', 'Run'], ['Ctrl+S', 'Save'], ['Ctrl+Shift+S', 'Save as…'], ['Ctrl+O', 'Open…'],
           ['Ctrl+N', 'New project from a template'], ['Ctrl+Z / Ctrl+Y', 'Undo / redo in the workspace'],
-          ['Ctrl+C / Ctrl+V', 'Copy / paste blocks'], ['Delete', 'Delete the selected block'],
+          ['Ctrl+C / Ctrl+V', 'Copy / paste blocks'], ['Delete', 'Delete the selected blocks'],
+          ['Shift+drag', 'Select several blocks (on empty workspace)'], ['Shift+click', 'Add or remove a block from the selection'],
+          ['Ctrl+A', 'Select all blocks'], ['Esc', 'Clear the selection'],
         ].map(([k, v]) => '<tr><th><kbd>' + k + '</kbd></th><td>' + v + '</td></tr>').join('') + '</table>' });
     } else if (act === 'about') BSR.showAbout();
   });
