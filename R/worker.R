@@ -73,15 +73,49 @@ worker_summary <- function() {
 }
 
 worker_init <- function() {
-  suppressPackageStartupMessages(library(AlphaSimR))
+  # Generated scripts call AlphaSimR functions unqualified, as its vignettes do,
+  # so the worker attaches AlphaSimR and the packages it depends on.
+  for (p in c("methods", "R6", "AlphaSimR")) {
+    if (!paste0("package:", p) %in% search()) {
+      suppressPackageStartupMessages(attachNamespace(p))
+    }
+  }
   as.character(utils::packageVersion("AlphaSimR"))
 }
 
 #' Run a generated blocksimr script in a fresh R process
 #'
-#' Used by the tests and for checking exported scripts outside the app.
-#' @param code A character string of R code (as produced by the block editor).
-#' @return A list with `run` (ok / error / seconds) and `summary` (pops, other, results).
+#' Runs R code the same way the editor's Run button does: in a separate R
+#' process, starting from an empty global environment, and then summarises what
+#' the script left behind. Useful for checking an exported script outside the
+#' app, or for running a saved simulation from your own code.
+#'
+#' @param code A character string (or vector of lines) of R code, such as an
+#'   exported blocksimr script.
+#' @return A list with two elements:
+#'   \describe{
+#'     \item{`run`}{`ok` (`TRUE` or `FALSE`), `secs`, and on failure `error`,
+#'       `call` and `block` (the id of the block that failed).}
+#'     \item{`summary`}{`pops`, a data frame with one row per `Pop` or `MapPop`
+#'       (size and genetic summaries); `other`, other objects such as `SimParam`;
+#'       and `results`, the rows recorded by "track metrics" blocks, or `NULL`.}
+#'   }
+#' @seealso [launch()]
+#' @examples
+#' \donttest{
+#' code <- "
+#' library(AlphaSimR)
+#' founders <- quickHaplo(nInd = 50, nChr = 1, segSites = 50)
+#' SP <- SimParam$new(founders)
+#' SP$addTraitA(nQtlPerChr = 10)
+#' SP$setVarE(h2 = 0.5)
+#' pop <- newPop(founders)
+#' pop <- selectCross(pop, nInd = 10, nCrosses = 50)
+#' "
+#' res <- run_script(code)
+#' res$run$ok
+#' res$summary$pops
+#' }
 #' @export
 run_script <- function(code) {
   wr <- worker_run; ws <- worker_summary

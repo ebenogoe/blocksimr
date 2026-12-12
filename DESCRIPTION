@@ -3,6 +3,7 @@ Type: Package
 Title: Block-Based Visual Editor for 'AlphaSimR' Breeding Simulations
 Version: 0.0.1
 Authors@R: person("Ebenezer", "Ogoe", role = c("aut", "cre"),
+    email = "ebenezerogoe@gmail.com",
     comment = "Department of Agronomy and Horticulture, University of Nebraska-Lincoln")
 Description: A drag-and-drop block editor, in the spirit of Scratch, for building
     'AlphaSimR' breeding program simulations without writing R code. Blocks are
@@ -19,8 +20,10 @@ Imports:
     bslib (>= 0.6.0),
     callr (>= 3.7.0),
     jsonlite,
+    methods,
     parallel,
     plotly
 Suggests:
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+RoxygenNote: 7.3.3
