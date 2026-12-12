@@ -1,0 +1,26 @@
+Package: blocksimr
+Type: Package
+Title: Block-Based Visual Editor for 'AlphaSimR' Breeding Simulations
+Version: 0.0.1
+Authors@R: person("Ebenezer", "Ogoe", role = c("aut", "cre"),
+    comment = "Department of Agronomy and Horticulture, University of Nebraska-Lincoln")
+Description: A drag-and-drop block editor, in the spirit of Scratch, for building
+    'AlphaSimR' breeding program simulations without writing R code. Blocks are
+    translated into an ordinary 'AlphaSimR' R script, run in a background R
+    session, and the results are shown as plots and a population inspector.
+License: GPL (>= 3)
+URL: https://github.com/ebenogoe/blocksimr
+BugReports: https://github.com/ebenogoe/blocksimr/issues
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    AlphaSimR (>= 1.6.0),
+    shiny (>= 1.8.0),
+    bslib (>= 0.6.0),
+    callr (>= 3.7.0),
+    jsonlite,
+    parallel,
+    plotly
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3

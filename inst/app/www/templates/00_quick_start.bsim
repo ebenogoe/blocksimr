@@ -1,0 +1,93 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Quick start: two recipe blocks",
+ "description": "A whole breeding program in two blocks: set up a crop population, then 10 cycles of phenotypic selection. Right-click a recipe and choose Unpack to see the blocks it is made of.",
+ "level": "Beginner",
+ "order": 0,
+ "learn": [
+  "recipe blocks",
+  "Unpack",
+  "genetic gain"
+ ],
+ "illustration": {
+  "icon": "blocks",
+  "accent": "#5E7D2A",
+  "repeat": "10 cycles",
+  "steps": [
+   [
+    "blocks",
+    "set up"
+   ],
+   [
+    "select",
+    "select"
+   ],
+   [
+    "gain",
+    "genetic gain"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "meanG",
+   "varG",
+   "He"
+  ],
+  "plot": {}
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "recipe_setup",
+       "fields": {
+        "VAR": {
+         "id": "v_pop"
+        },
+        "NIND": 100,
+        "NCHR": 10,
+        "NQTL": 10,
+        "H2": 0.5,
+        "NSNP": 0
+       },
+       "inputs": {},
+       "next": {
+        "block": {
+         "type": "recipe_ps_cycles",
+         "fields": {
+          "VAR": {
+           "id": "v_pop"
+          },
+          "CYCLES": 10,
+          "NSEL": 10,
+          "NCROSSES": 100,
+          "TRACK": true
+         },
+         "inputs": {}
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "pop",
+    "id": "v_pop"
+   }
+  ]
+ }
+}

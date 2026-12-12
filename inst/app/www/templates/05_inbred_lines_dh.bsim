@@ -1,0 +1,385 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Inbred line development with doubled haploids",
+ "description": "Cross inbred parents, make doubled-haploid lines from each F1, test the lines in a replicated trial, and recycle the best lines as new parents.",
+ "level": "Intermediate",
+ "order": 5,
+ "learn": [
+  "doubled haploids",
+  "replicated phenotyping",
+  "advanced arguments (inbred founders)"
+ ],
+ "illustration": {
+  "icon": "lab",
+  "accent": "#D9822B",
+  "repeat": "6 cycles",
+  "steps": [
+   [
+    "cross",
+    "cross parents"
+   ],
+   [
+    "lab",
+    "doubled haploids"
+   ],
+   [
+    "sprout",
+    "field trial"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "meanG",
+   "varG",
+   "He"
+  ],
+  "plot": {}
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "fields": {
+        "INBRED": true
+       },
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 50
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 10
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 100
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "fields": {},
+         "inputs": {},
+         "next": {
+          "block": {
+           "type": "trait_add_a",
+           "fields": {},
+           "inputs": {
+            "NQTL": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 10
+              }
+             }
+            },
+            "MEAN": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            },
+            "VAR": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "set_vare",
+             "fields": {
+              "MODE": "h2"
+             },
+             "inputs": {
+              "VALUE": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0.3
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "variables_set",
+               "fields": {
+                "VAR": {
+                 "id": "v_parents"
+                }
+               },
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "pop_new",
+                  "fields": {},
+                  "inputs": {}
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "track_metrics",
+                 "fields": {},
+                 "inputs": {
+                  "POP": {
+                   "block": {
+                    "type": "variables_get",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_parents"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "controls_repeat_ext",
+                   "inputs": {
+                    "TIMES": {
+                     "shadow": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": 6
+                      }
+                     }
+                    },
+                    "DO": {
+                     "block": {
+                      "type": "variables_set",
+                      "fields": {
+                       "VAR": {
+                        "id": "v_f1"
+                       }
+                      },
+                      "inputs": {
+                       "VALUE": {
+                        "block": {
+                         "type": "rand_cross",
+                         "fields": {},
+                         "inputs": {
+                          "NCROSSES": {
+                           "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                             "NUM": 20
+                            }
+                           }
+                          },
+                          "POP": {
+                           "block": {
+                            "type": "variables_get",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_parents"
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      },
+                      "next": {
+                       "block": {
+                        "type": "variables_set",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_lines"
+                         }
+                        },
+                        "inputs": {
+                         "VALUE": {
+                          "block": {
+                           "type": "make_dh",
+                           "fields": {},
+                           "inputs": {
+                            "NDH": {
+                             "shadow": {
+                              "type": "math_number",
+                              "fields": {
+                               "NUM": 20
+                              }
+                             }
+                            },
+                            "POP": {
+                             "block": {
+                              "type": "variables_get",
+                              "fields": {
+                               "VAR": {
+                                "id": "v_f1"
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "variables_set",
+                          "fields": {
+                           "VAR": {
+                            "id": "v_lines"
+                           }
+                          },
+                          "inputs": {
+                           "VALUE": {
+                            "block": {
+                             "type": "pop_set_pheno",
+                             "fields": {},
+                             "inputs": {
+                              "POP": {
+                               "block": {
+                                "type": "variables_get",
+                                "fields": {
+                                 "VAR": {
+                                  "id": "v_lines"
+                                 }
+                                }
+                               }
+                              },
+                              "REPS": {
+                               "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                 "NUM": 4
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          "next": {
+                           "block": {
+                            "type": "variables_set",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_parents"
+                             }
+                            },
+                            "inputs": {
+                             "VALUE": {
+                              "block": {
+                               "type": "select_ind",
+                               "fields": {
+                                "USE": "pheno"
+                               },
+                               "inputs": {
+                                "NIND": {
+                                 "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                   "NUM": 20
+                                  }
+                                 }
+                                },
+                                "POP": {
+                                 "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "v_lines"
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            },
+                            "next": {
+                             "block": {
+                              "type": "track_metrics",
+                              "fields": {},
+                              "inputs": {
+                               "POP": {
+                                "block": {
+                                 "type": "variables_get",
+                                 "fields": {
+                                  "VAR": {
+                                   "id": "v_parents"
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "parents",
+    "id": "v_parents"
+   },
+   {
+    "name": "f1",
+    "id": "v_f1"
+   },
+   {
+    "name": "lines",
+    "id": "v_lines"
+   }
+  ]
+ }
+}

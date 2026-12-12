@@ -1,0 +1,268 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Phenotypic recurrent selection",
+ "description": "Select the best 10 of 100 individuals on their phenotype, cross them, and repeat for 10 cycles.",
+ "level": "Beginner",
+ "order": 1,
+ "learn": [
+  "genetic gain",
+  "how selection uses up genetic variance"
+ ],
+ "illustration": {
+  "icon": "select",
+  "accent": "#C0504D",
+  "repeat": "10 cycles",
+  "steps": [
+   [
+    "measure",
+    "phenotype"
+   ],
+   [
+    "select",
+    "keep best 10"
+   ],
+   [
+    "cross",
+    "cross"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "meanG",
+   "varG",
+   "He"
+  ],
+  "plot": {}
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "fields": {},
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 100
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 10
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 100
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "fields": {},
+         "inputs": {},
+         "next": {
+          "block": {
+           "type": "trait_add_a",
+           "fields": {},
+           "inputs": {
+            "NQTL": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 10
+              }
+             }
+            },
+            "MEAN": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            },
+            "VAR": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "set_vare",
+             "fields": {
+              "MODE": "h2"
+             },
+             "inputs": {
+              "VALUE": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0.5
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "variables_set",
+               "fields": {
+                "VAR": {
+                 "id": "v_pop"
+                }
+               },
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "pop_new",
+                  "fields": {},
+                  "inputs": {}
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "track_metrics",
+                 "fields": {},
+                 "inputs": {
+                  "POP": {
+                   "block": {
+                    "type": "variables_get",
+                    "fields": {
+                     "VAR": {
+                      "id": "v_pop"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "controls_repeat_ext",
+                   "inputs": {
+                    "TIMES": {
+                     "shadow": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": 10
+                      }
+                     }
+                    },
+                    "DO": {
+                     "block": {
+                      "type": "variables_set",
+                      "fields": {
+                       "VAR": {
+                        "id": "v_pop"
+                       }
+                      },
+                      "inputs": {
+                       "VALUE": {
+                        "block": {
+                         "type": "select_cross",
+                         "fields": {
+                          "USE": "pheno"
+                         },
+                         "inputs": {
+                          "NIND": {
+                           "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                             "NUM": 10
+                            }
+                           }
+                          },
+                          "POP": {
+                           "block": {
+                            "type": "variables_get",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_pop"
+                             }
+                            }
+                           }
+                          },
+                          "NCROSSES": {
+                           "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                             "NUM": 100
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      },
+                      "next": {
+                       "block": {
+                        "type": "track_metrics",
+                        "fields": {},
+                        "inputs": {
+                         "POP": {
+                          "block": {
+                           "type": "variables_get",
+                           "fields": {
+                            "VAR": {
+                             "id": "v_pop"
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "pop",
+    "id": "v_pop"
+   }
+  ]
+ }
+}

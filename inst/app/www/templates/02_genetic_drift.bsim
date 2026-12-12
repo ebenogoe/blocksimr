@@ -1,0 +1,424 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Genetic drift: small vs large population",
+ "description": "No selection at all: random mating in a population of 20 and one of 200 for 20 generations. Diversity drains away much faster in the small one.",
+ "level": "Beginner",
+ "order": 2,
+ "learn": [
+  "loss of heterozygosity",
+  "inbreeding",
+  "effective population size (Ne)"
+ ],
+ "illustration": {
+  "icon": "random",
+  "accent": "#3F7CAC",
+  "repeat": "20 generations",
+  "steps": [
+   [
+    "random",
+    "random mating"
+   ],
+   [
+    "pop",
+    "N = 20 vs 200"
+   ],
+   [
+    "loss",
+    "diversity lost"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "He",
+   "F",
+   "Ne",
+   "fixedSites"
+  ],
+  "plot": {
+   "metrics": [
+    "He",
+    "F",
+    "Ne"
+   ]
+  }
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "fields": {},
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 200
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 10
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 200
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "fields": {},
+         "inputs": {},
+         "next": {
+          "block": {
+           "type": "trait_add_a",
+           "fields": {},
+           "inputs": {
+            "NQTL": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 10
+              }
+             }
+            },
+            "MEAN": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            },
+            "VAR": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "set_vare",
+             "fields": {
+              "MODE": "h2"
+             },
+             "inputs": {
+              "VALUE": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0.5
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "variables_set",
+               "fields": {
+                "VAR": {
+                 "id": "v_base"
+                }
+               },
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "pop_new",
+                  "fields": {},
+                  "inputs": {}
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "variables_set",
+                 "fields": {
+                  "VAR": {
+                   "id": "v_small"
+                  }
+                 },
+                 "inputs": {
+                  "VALUE": {
+                   "block": {
+                    "type": "pop_random",
+                    "fields": {},
+                    "inputs": {
+                     "POP": {
+                      "block": {
+                       "type": "variables_get",
+                       "fields": {
+                        "VAR": {
+                         "id": "v_base"
+                        }
+                       }
+                      }
+                     },
+                     "NIND": {
+                      "shadow": {
+                       "type": "math_number",
+                       "fields": {
+                        "NUM": 20
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "variables_set",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_large"
+                    }
+                   },
+                   "inputs": {
+                    "VALUE": {
+                     "block": {
+                      "type": "pop_random",
+                      "fields": {},
+                      "inputs": {
+                       "POP": {
+                        "block": {
+                         "type": "variables_get",
+                         "fields": {
+                          "VAR": {
+                           "id": "v_base"
+                          }
+                         }
+                        }
+                       },
+                       "NIND": {
+                        "shadow": {
+                         "type": "math_number",
+                         "fields": {
+                          "NUM": 200
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "track_metrics",
+                     "fields": {},
+                     "inputs": {
+                      "POP": {
+                       "block": {
+                        "type": "variables_get",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_small"
+                         }
+                        }
+                       }
+                      }
+                     },
+                     "next": {
+                      "block": {
+                       "type": "track_metrics",
+                       "fields": {},
+                       "inputs": {
+                        "POP": {
+                         "block": {
+                          "type": "variables_get",
+                          "fields": {
+                           "VAR": {
+                            "id": "v_large"
+                           }
+                          }
+                         }
+                        }
+                       },
+                       "next": {
+                        "block": {
+                         "type": "controls_repeat_ext",
+                         "inputs": {
+                          "TIMES": {
+                           "shadow": {
+                            "type": "math_number",
+                            "fields": {
+                             "NUM": 20
+                            }
+                           }
+                          },
+                          "DO": {
+                           "block": {
+                            "type": "variables_set",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_small"
+                             }
+                            },
+                            "inputs": {
+                             "VALUE": {
+                              "block": {
+                               "type": "rand_cross",
+                               "fields": {},
+                               "inputs": {
+                                "NCROSSES": {
+                                 "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                   "NUM": 20
+                                  }
+                                 }
+                                },
+                                "POP": {
+                                 "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "v_small"
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            },
+                            "next": {
+                             "block": {
+                              "type": "variables_set",
+                              "fields": {
+                               "VAR": {
+                                "id": "v_large"
+                               }
+                              },
+                              "inputs": {
+                               "VALUE": {
+                                "block": {
+                                 "type": "rand_cross",
+                                 "fields": {},
+                                 "inputs": {
+                                  "NCROSSES": {
+                                   "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                     "NUM": 200
+                                    }
+                                   }
+                                  },
+                                  "POP": {
+                                   "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "v_large"
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              },
+                              "next": {
+                               "block": {
+                                "type": "track_metrics",
+                                "fields": {},
+                                "inputs": {
+                                 "POP": {
+                                  "block": {
+                                   "type": "variables_get",
+                                   "fields": {
+                                    "VAR": {
+                                     "id": "v_small"
+                                    }
+                                   }
+                                  }
+                                 }
+                                },
+                                "next": {
+                                 "block": {
+                                  "type": "track_metrics",
+                                  "fields": {},
+                                  "inputs": {
+                                   "POP": {
+                                    "block": {
+                                     "type": "variables_get",
+                                     "fields": {
+                                      "VAR": {
+                                       "id": "v_large"
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "base",
+    "id": "v_base"
+   },
+   {
+    "name": "small",
+    "id": "v_small"
+   },
+   {
+    "name": "large",
+    "id": "v_large"
+   }
+  ]
+ }
+}

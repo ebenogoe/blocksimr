@@ -1,0 +1,8 @@
+{
+  "name": "blocksimr-node-tests",
+  "private": true,
+  "description": "Headless code-generation tests for blocksimr (dev only, not shipped)",
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

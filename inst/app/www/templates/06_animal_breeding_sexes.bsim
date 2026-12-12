@@ -1,0 +1,371 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Animal breeding with sires and dams",
+ "description": "Individuals are male or female. Each generation the best 10 males and best 50 females are mated; few sires keep Ne low.",
+ "level": "Intermediate",
+ "order": 6,
+ "learn": [
+  "separate sexes",
+  "sex-specific selection",
+  "why few sires reduce Ne"
+ ],
+ "illustration": {
+  "icon": "animal",
+  "accent": "#8C6D4F",
+  "repeat": "10 generations",
+  "steps": [
+   [
+    "male",
+    "best sires"
+   ],
+   [
+    "female",
+    "best dams"
+   ],
+   [
+    "animal",
+    "next generation"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "meanG",
+   "varG",
+   "Ne",
+   "F"
+  ],
+  "plot": {}
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "fields": {},
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 200
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 10
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 200
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "fields": {},
+         "inputs": {},
+         "next": {
+          "block": {
+           "type": "set_sexes",
+           "fields": {
+            "SEXES": "yes_sys"
+           },
+           "inputs": {},
+           "next": {
+            "block": {
+             "type": "trait_add_a",
+             "fields": {},
+             "inputs": {
+              "NQTL": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 10
+                }
+               }
+              },
+              "MEAN": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              },
+              "VAR": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "set_vare",
+               "fields": {
+                "MODE": "h2"
+               },
+               "inputs": {
+                "VALUE": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 0.3
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "variables_set",
+                 "fields": {
+                  "VAR": {
+                   "id": "v_pop"
+                  }
+                 },
+                 "inputs": {
+                  "VALUE": {
+                   "block": {
+                    "type": "pop_new",
+                    "fields": {},
+                    "inputs": {}
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "track_metrics",
+                   "fields": {},
+                   "inputs": {
+                    "POP": {
+                     "block": {
+                      "type": "variables_get",
+                      "fields": {
+                       "VAR": {
+                        "id": "v_pop"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "controls_repeat_ext",
+                     "inputs": {
+                      "TIMES": {
+                       "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                         "NUM": 10
+                        }
+                       }
+                      },
+                      "DO": {
+                       "block": {
+                        "type": "variables_set",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_sires"
+                         }
+                        },
+                        "inputs": {
+                         "VALUE": {
+                          "block": {
+                           "type": "select_ind",
+                           "fields": {
+                            "USE": "pheno",
+                            "SEX": "M"
+                           },
+                           "inputs": {
+                            "NIND": {
+                             "shadow": {
+                              "type": "math_number",
+                              "fields": {
+                               "NUM": 10
+                              }
+                             }
+                            },
+                            "POP": {
+                             "block": {
+                              "type": "variables_get",
+                              "fields": {
+                               "VAR": {
+                                "id": "v_pop"
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "variables_set",
+                          "fields": {
+                           "VAR": {
+                            "id": "v_dams"
+                           }
+                          },
+                          "inputs": {
+                           "VALUE": {
+                            "block": {
+                             "type": "select_ind",
+                             "fields": {
+                              "USE": "pheno",
+                              "SEX": "F"
+                             },
+                             "inputs": {
+                              "NIND": {
+                               "shadow": {
+                                "type": "math_number",
+                                "fields": {
+                                 "NUM": 50
+                                }
+                               }
+                              },
+                              "POP": {
+                               "block": {
+                                "type": "variables_get",
+                                "fields": {
+                                 "VAR": {
+                                  "id": "v_pop"
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          "next": {
+                           "block": {
+                            "type": "variables_set",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_pop"
+                             }
+                            },
+                            "inputs": {
+                             "VALUE": {
+                              "block": {
+                               "type": "rand_cross2",
+                               "fields": {
+                                "NPROG": 2
+                               },
+                               "inputs": {
+                                "NCROSSES": {
+                                 "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                   "NUM": 100
+                                  }
+                                 }
+                                },
+                                "FEMALES": {
+                                 "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "v_dams"
+                                   }
+                                  }
+                                 }
+                                },
+                                "MALES": {
+                                 "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "v_sires"
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            },
+                            "next": {
+                             "block": {
+                              "type": "track_metrics",
+                              "fields": {},
+                              "inputs": {
+                               "POP": {
+                                "block": {
+                                 "type": "variables_get",
+                                 "fields": {
+                                  "VAR": {
+                                   "id": "v_pop"
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "pop",
+    "id": "v_pop"
+   },
+   {
+    "name": "sires",
+    "id": "v_sires"
+   },
+   {
+    "name": "dams",
+    "id": "v_dams"
+   }
+  ]
+ }
+}

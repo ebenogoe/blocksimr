@@ -1,0 +1,70 @@
+<img src="man/figures/logo.png" align="right" width="140" alt="blocksimr logo">
+
+# blocksimr
+
+**Build breeding-program simulations by snapping blocks together.**
+
+blocksimr is a visual, block-based editor for [AlphaSimR](https://cran.r-project.org/package=AlphaSimR),
+in the spirit of Scratch. You design a breeding program with blocks: founders, traits, crosses,
+selection, genomic prediction and loops over cycles. The app writes the equivalent AlphaSimR R code,
+runs it in a background R session and plots the results. You do not need to know R. If you do, the
+generated script is always one tab away and can be exported.
+
+![The blocksimr start page](man/figures/start-page.png)
+
+## Features
+
+- **Blocks for AlphaSimR functions**: founders, simulation settings, traits, crossing, selection,
+  genomic prediction and measurement. Every block shows AlphaSimR's own help for its arguments.
+- **Recipe blocks** for whole steps (set up a population, cycles of phenotypic or genomic selection,
+  random mating). Right-click → *Unpack* replaces a recipe with the blocks it is made of.
+- **Live R code**, plus **Export R script** for a stand-alone script that runs with AlphaSimR alone.
+- **Tracked metrics** (genetic mean and variance, heritability, Ne, heterozygosity, prediction
+  accuracy and more), plotted per cycle, with earlier runs kept for comparison.
+- **Problem checks** before running, and run-time errors traced back to the block that caused them.
+- **Templates, a guided tour and hands-on lessons** for first-time users.
+
+## Installation
+
+blocksimr needs R (≥ 4.1) and a web browser; Microsoft Edge or Google Chrome gives an app-like window.
+
+```r
+# install.packages("remotes")
+remotes::install_github("ebenogoe/blocksimr")
+```
+
+While the repository is private, `install_github()` needs a GitHub token with access to it
+(`auth_token = gitcreds::gitcreds_get()$password`, or set `GITHUB_PAT`).
+
+## Getting started
+
+```r
+blocksimr::launch()
+```
+
+The start page offers templates, a two-minute tour and lessons. Press **Run** (Ctrl+Enter) to simulate.
+
+## Reproducibility
+
+With *same results every run* ticked on the start block, the script sets a random seed and runs
+AlphaSimR on one thread, so every run gives identical numbers. Untick it for independent replicates.
+Project files (`.bsim`) store blocks and settings as plain JSON; exported scripts are the exact record
+of what was simulated.
+
+## Citation
+
+If you publish results obtained with blocksimr, please cite AlphaSimR:
+
+> Gaynor RC, Gorjanc G, Hickey JM (2021). AlphaSimR: an R package for breeding program simulations.
+> *G3 Genes|Genomes|Genetics* 11(2): jkaa017. <https://doi.org/10.1093/g3journal/jkaa017>
+
+## Author
+
+Ebenezer Ogoe, Department of Agronomy and Horticulture, University of Nebraska-Lincoln
+(Rice Lab, Dr Brian Rice). blocksimr was built to make breeding simulations accessible to
+people who do not write R.
+
+## Licence
+
+GPL (≥ 3). Includes [Blockly](https://github.com/google/blockly) (Apache 2.0) and
+[Lucide](https://lucide.dev) icons (ISC); plots use plotly.js (MIT) through the plotly R package.

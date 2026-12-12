@@ -1,0 +1,11 @@
+# R
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+# local tooling and third-party documents
+AlphaSimR.pdf
+tests/node/node_modules/
+__pycache__/
+*.pyc

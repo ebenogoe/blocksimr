@@ -1,0 +1,7 @@
+^AlphaSimR\.pdf$
+^NOTES\.md$
+^tests/node$
+^tools$
+^README\.md$
+^LICENSE\.md$
+^\.[^/]+$

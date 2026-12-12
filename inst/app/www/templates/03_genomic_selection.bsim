@@ -1,0 +1,368 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Genomic selection with RR-BLUP",
+ "description": "Each cycle, train an RR-BLUP model on the phenotyped population, predict EBVs from SNP genotypes, and select on EBVs.",
+ "level": "Intermediate",
+ "order": 3,
+ "learn": [
+  "SNP chips",
+  "training a genomic prediction model",
+  "prediction accuracy"
+ ],
+ "illustration": {
+  "icon": "dna",
+  "accent": "#2C8C99",
+  "repeat": "8 cycles",
+  "steps": [
+   [
+    "dna",
+    "SNP genotypes"
+   ],
+   [
+    "predict",
+    "predict EBVs"
+   ],
+   [
+    "select",
+    "select on EBV"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "meanG",
+   "varG",
+   "accuracy",
+   "He"
+  ],
+  "plot": {}
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "fields": {},
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 200
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 10
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 300
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "fields": {},
+         "inputs": {},
+         "next": {
+          "block": {
+           "type": "restr_seg_sites",
+           "fields": {},
+           "inputs": {
+            "NQTL": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 20
+              }
+             }
+            },
+            "NSNP": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 200
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "trait_add_a",
+             "fields": {},
+             "inputs": {
+              "NQTL": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 20
+                }
+               }
+              },
+              "MEAN": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              },
+              "VAR": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "add_snp_chip",
+               "fields": {},
+               "inputs": {
+                "NSNP": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 200
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "set_vare",
+                 "fields": {
+                  "MODE": "h2"
+                 },
+                 "inputs": {
+                  "VALUE": {
+                   "shadow": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 0.3
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "variables_set",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_pop"
+                    }
+                   },
+                   "inputs": {
+                    "VALUE": {
+                     "block": {
+                      "type": "pop_new",
+                      "fields": {},
+                      "inputs": {}
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "controls_repeat_ext",
+                     "inputs": {
+                      "TIMES": {
+                       "shadow": {
+                        "type": "math_number",
+                        "fields": {
+                         "NUM": 8
+                        }
+                       }
+                      },
+                      "DO": {
+                       "block": {
+                        "type": "variables_set",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_model"
+                         }
+                        },
+                        "inputs": {
+                         "VALUE": {
+                          "block": {
+                           "type": "rrblup_model",
+                           "fields": {
+                            "USE": "pheno"
+                           },
+                           "inputs": {
+                            "POP": {
+                             "block": {
+                              "type": "variables_get",
+                              "fields": {
+                               "VAR": {
+                                "id": "v_pop"
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "variables_set",
+                          "fields": {
+                           "VAR": {
+                            "id": "v_pop"
+                           }
+                          },
+                          "inputs": {
+                           "VALUE": {
+                            "block": {
+                             "type": "set_ebv",
+                             "fields": {},
+                             "inputs": {
+                              "POP": {
+                               "block": {
+                                "type": "variables_get",
+                                "fields": {
+                                 "VAR": {
+                                  "id": "v_pop"
+                                 }
+                                }
+                               }
+                              },
+                              "MODEL": {
+                               "block": {
+                                "type": "variables_get",
+                                "fields": {
+                                 "VAR": {
+                                  "id": "v_model"
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          },
+                          "next": {
+                           "block": {
+                            "type": "track_metrics",
+                            "fields": {},
+                            "inputs": {
+                             "POP": {
+                              "block": {
+                               "type": "variables_get",
+                               "fields": {
+                                "VAR": {
+                                 "id": "v_pop"
+                                }
+                               }
+                              }
+                             }
+                            },
+                            "next": {
+                             "block": {
+                              "type": "variables_set",
+                              "fields": {
+                               "VAR": {
+                                "id": "v_pop"
+                               }
+                              },
+                              "inputs": {
+                               "VALUE": {
+                                "block": {
+                                 "type": "select_cross",
+                                 "fields": {
+                                  "USE": "ebv"
+                                 },
+                                 "inputs": {
+                                  "NIND": {
+                                   "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                     "NUM": 20
+                                    }
+                                   }
+                                  },
+                                  "POP": {
+                                   "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "v_pop"
+                                     }
+                                    }
+                                   }
+                                  },
+                                  "NCROSSES": {
+                                   "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                     "NUM": 200
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "pop",
+    "id": "v_pop"
+   },
+   {
+    "name": "model",
+    "id": "v_model"
+   }
+  ]
+ }
+}

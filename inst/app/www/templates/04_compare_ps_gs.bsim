@@ -1,0 +1,494 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "Compare phenotypic and genomic selection",
+ "description": "Two breeding programs start from the same population: one selects on phenotypes, the other on genomic EBVs. Both are tracked on the same plots.",
+ "level": "Intermediate",
+ "order": 4,
+ "learn": [
+  "comparing schemes side by side",
+  "when genomic selection pays off"
+ ],
+ "illustration": {
+  "icon": "compare",
+  "accent": "#6C5B9E",
+  "repeat": "8 cycles",
+  "steps": [
+   [
+    "measure",
+    "phenotypic"
+   ],
+   [
+    "compare",
+    "compare"
+   ],
+   [
+    "dna",
+    "genomic"
+   ]
+  ]
+ },
+ "settings": {
+  "metrics": [
+   "meanG",
+   "varG",
+   "He"
+  ],
+  "plot": {}
+ },
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "fields": {
+      "SEED": 2024
+     },
+     "inputs": {},
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "fields": {},
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 200
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 10
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 300
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "fields": {},
+         "inputs": {},
+         "next": {
+          "block": {
+           "type": "restr_seg_sites",
+           "fields": {},
+           "inputs": {
+            "NQTL": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 20
+              }
+             }
+            },
+            "NSNP": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 200
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "trait_add_a",
+             "fields": {},
+             "inputs": {
+              "NQTL": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 20
+                }
+               }
+              },
+              "MEAN": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0
+                }
+               }
+              },
+              "VAR": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 1
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "add_snp_chip",
+               "fields": {},
+               "inputs": {
+                "NSNP": {
+                 "shadow": {
+                  "type": "math_number",
+                  "fields": {
+                   "NUM": 200
+                  }
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "set_vare",
+                 "fields": {
+                  "MODE": "h2"
+                 },
+                 "inputs": {
+                  "VALUE": {
+                   "shadow": {
+                    "type": "math_number",
+                    "fields": {
+                     "NUM": 0.2
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "variables_set",
+                   "fields": {
+                    "VAR": {
+                     "id": "v_phenotypic"
+                    }
+                   },
+                   "inputs": {
+                    "VALUE": {
+                     "block": {
+                      "type": "pop_new",
+                      "fields": {},
+                      "inputs": {}
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "variables_set",
+                     "fields": {
+                      "VAR": {
+                       "id": "v_genomic"
+                      }
+                     },
+                     "inputs": {
+                      "VALUE": {
+                       "block": {
+                        "type": "variables_get",
+                        "fields": {
+                         "VAR": {
+                          "id": "v_phenotypic"
+                         }
+                        }
+                       }
+                      }
+                     },
+                     "next": {
+                      "block": {
+                       "type": "track_metrics",
+                       "fields": {},
+                       "inputs": {
+                        "POP": {
+                         "block": {
+                          "type": "variables_get",
+                          "fields": {
+                           "VAR": {
+                            "id": "v_phenotypic"
+                           }
+                          }
+                         }
+                        }
+                       },
+                       "next": {
+                        "block": {
+                         "type": "track_metrics",
+                         "fields": {},
+                         "inputs": {
+                          "POP": {
+                           "block": {
+                            "type": "variables_get",
+                            "fields": {
+                             "VAR": {
+                              "id": "v_genomic"
+                             }
+                            }
+                           }
+                          }
+                         },
+                         "next": {
+                          "block": {
+                           "type": "controls_repeat_ext",
+                           "inputs": {
+                            "TIMES": {
+                             "shadow": {
+                              "type": "math_number",
+                              "fields": {
+                               "NUM": 8
+                              }
+                             }
+                            },
+                            "DO": {
+                             "block": {
+                              "type": "variables_set",
+                              "fields": {
+                               "VAR": {
+                                "id": "v_phenotypic"
+                               }
+                              },
+                              "inputs": {
+                               "VALUE": {
+                                "block": {
+                                 "type": "select_cross",
+                                 "fields": {
+                                  "USE": "pheno"
+                                 },
+                                 "inputs": {
+                                  "NIND": {
+                                   "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                     "NUM": 20
+                                    }
+                                   }
+                                  },
+                                  "POP": {
+                                   "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "v_phenotypic"
+                                     }
+                                    }
+                                   }
+                                  },
+                                  "NCROSSES": {
+                                   "shadow": {
+                                    "type": "math_number",
+                                    "fields": {
+                                     "NUM": 200
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              },
+                              "next": {
+                               "block": {
+                                "type": "variables_set",
+                                "fields": {
+                                 "VAR": {
+                                  "id": "v_model"
+                                 }
+                                },
+                                "inputs": {
+                                 "VALUE": {
+                                  "block": {
+                                   "type": "rrblup_model",
+                                   "fields": {
+                                    "USE": "pheno"
+                                   },
+                                   "inputs": {
+                                    "POP": {
+                                     "block": {
+                                      "type": "variables_get",
+                                      "fields": {
+                                       "VAR": {
+                                        "id": "v_genomic"
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                },
+                                "next": {
+                                 "block": {
+                                  "type": "variables_set",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "v_genomic"
+                                   }
+                                  },
+                                  "inputs": {
+                                   "VALUE": {
+                                    "block": {
+                                     "type": "set_ebv",
+                                     "fields": {},
+                                     "inputs": {
+                                      "POP": {
+                                       "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                         "VAR": {
+                                          "id": "v_genomic"
+                                         }
+                                        }
+                                       }
+                                      },
+                                      "MODEL": {
+                                       "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                         "VAR": {
+                                          "id": "v_model"
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  },
+                                  "next": {
+                                   "block": {
+                                    "type": "variables_set",
+                                    "fields": {
+                                     "VAR": {
+                                      "id": "v_genomic"
+                                     }
+                                    },
+                                    "inputs": {
+                                     "VALUE": {
+                                      "block": {
+                                       "type": "select_cross",
+                                       "fields": {
+                                        "USE": "ebv"
+                                       },
+                                       "inputs": {
+                                        "NIND": {
+                                         "shadow": {
+                                          "type": "math_number",
+                                          "fields": {
+                                           "NUM": 20
+                                          }
+                                         }
+                                        },
+                                        "POP": {
+                                         "block": {
+                                          "type": "variables_get",
+                                          "fields": {
+                                           "VAR": {
+                                            "id": "v_genomic"
+                                           }
+                                          }
+                                         }
+                                        },
+                                        "NCROSSES": {
+                                         "shadow": {
+                                          "type": "math_number",
+                                          "fields": {
+                                           "NUM": 200
+                                          }
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    },
+                                    "next": {
+                                     "block": {
+                                      "type": "track_metrics",
+                                      "fields": {},
+                                      "inputs": {
+                                       "POP": {
+                                        "block": {
+                                         "type": "variables_get",
+                                         "fields": {
+                                          "VAR": {
+                                           "id": "v_phenotypic"
+                                          }
+                                         }
+                                        }
+                                       }
+                                      },
+                                      "next": {
+                                       "block": {
+                                        "type": "track_metrics",
+                                        "fields": {},
+                                        "inputs": {
+                                         "POP": {
+                                          "block": {
+                                           "type": "variables_get",
+                                           "fields": {
+                                            "VAR": {
+                                             "id": "v_genomic"
+                                            }
+                                           }
+                                          }
+                                         }
+                                        }
+                                       }
+                                      }
+                                     }
+                                    }
+                                   }
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "x": 40,
+     "y": 40
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "phenotypic",
+    "id": "v_phenotypic"
+   },
+   {
+    "name": "genomic",
+    "id": "v_genomic"
+   },
+   {
+    "name": "model",
+    "id": "v_model"
+   }
+  ]
+ }
+}
