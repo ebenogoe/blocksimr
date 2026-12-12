@@ -282,7 +282,8 @@
     if (title) {
       layout.title = { text: esc(title) + (sub ? '<br><span style="font-size:' + (st.titleSize * PX * 0.8).toFixed(1) + 'px;font-weight:normal">' + esc(sub) + '</span>' : ''),
         x: st.titleAlign === 'center' ? 0.5 : 0.01, xanchor: st.titleAlign === 'center' ? 'center' : 'left',
-        y: 1 - 8 / height, yanchor: 'top', yref: 'container', font: { size: st.titleSize * PX } };
+        // plotly 2.11 places a two-line title about 0.7 font sizes too high when anchored at the top
+        y: 1 - (8 + (sub ? 0.7 * st.titleSize * PX : 0)) / height, yanchor: 'top', yref: 'container', font: { size: st.titleSize * PX } };
     }
     if (n > 1) layout.grid = { rows: nrows, columns: cols, pattern: 'independent', xgap: 0.12, ygap: st.panelTitle === 'above' ? 0.3 : 0.22 };
     const xRange = num(st.xMin) !== null || num(st.xMax) !== null ? { range: [num(st.xMin), num(st.xMax)], autorange: false } : {};

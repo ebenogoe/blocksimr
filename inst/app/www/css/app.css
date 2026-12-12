@@ -396,7 +396,8 @@ kbd { font: 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line);
 .blocklyFlyoutButton .blocklyFlyoutButtonBackground { fill: #fff; stroke: #c9ced4; stroke-width: 1px; }
 .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground { fill: #f3f6f9; }
 .blocklyFlyoutButtonShadow { display: none; }
-.blocklyFlyoutButton .blocklyText { fill: #1f2328; font-weight: 500; }
+/* the theme paints all block text white (.zelos-renderer.<theme> .blocklyText); out-rank it here */
+.blocklyFlyout .blocklyFlyoutButton text.blocklyText { fill: #1f2328; font-weight: 500; }
 
 /* Icon-only top bar buttons (undo, redo) */
 .bsr-icon-btn { padding-left: 7px; padding-right: 7px; }
