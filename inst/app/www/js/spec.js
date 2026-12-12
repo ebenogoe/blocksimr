@@ -70,6 +70,9 @@
     { id: 'nInd', label: 'Number of individuals', group: 'Population',
       desc: 'Population size.' },
   ];
+  // What a FounderForge run folder holds, as last checked by R (founderforge.js).
+  BSR.ffInfo = (b) => { try { return b.data ? JSON.parse(b.data) : null; } catch (e) { return null; } };
+
   BSR.metricLabel = (id) => (BSR.METRICS.find((m) => m.id === id) || { label: id }).label;
   const METRIC_OPTS = BSR.METRICS.map((m) => [m.label.charAt(0).toLowerCase() + m.label.slice(1), m.id]);
   const DIRECT_STATS = [['mean genetic value', 'meanG'], ['genetic variance', 'varG'], ['additive variance', 'varA'],
@@ -146,6 +149,32 @@
         GENLEN: numf('genLen', 1, 'chromosome length (Morgans)'), MUT: numf('mutRate', 2.5e-8, 'mutation rate') },
       sets: ['founders'],
       help: 'Like the MaCS block, but you set the effective population size of the founder population yourself.' },
+
+    { type: 'founders_founderforge', cat: 'founders', title: 'Founders from a FounderForge run',
+      msg: 'founders from a FounderForge run %FOLDER use its trait settings %USESP',
+      args: { FOLDER: { kind: 'folder', def: '' }, USESP: { kind: 'bool', def: true } },
+      // What the run holds (founderforge.js asks R and stores it in block.data) decides
+      // what this block provides; unknown yet: assume the settings are there.
+      sets: (b) => {
+        const d = BSR.ffInfo(b);
+        const out = ['founders'];
+        if (b.getFieldValue('USESP') === 'TRUE' && (!d || !d.ok || d.hasSP)) {
+          out.push('SP', 'ffSP');
+          if (d && d.ok && d.nTraits > 0) out.push('trait');
+          if (d && d.ok && d.varE) out.push('pheno');
+        }
+        return out;
+      },
+      check: (b, add) => {
+        const path = b.getFieldValue('FOLDER');
+        const d = BSR.ffInfo(b);
+        if (!path) { add('error', 'Choose the FounderForge run folder: click the folder on the block.'); return; }
+        if (d && d.path === path && !d.ok) add('error', d.error);
+        else if (d && d.ok && b.getFieldValue('USESP') === 'TRUE' && !d.hasSP) {
+          add('warning', 'This run has no saved trait settings (no traits were defined in FounderForge): untick \u201cuse its trait settings\u201d and add \u201cnew simulation settings (SP) from founders\u201d below.');
+        }
+      },
+      help: 'Uses your own marker data as the founder population. Prepare it in FounderForge (VCF, HapMap, numeric or PLINK files, with quality control and filtering), then choose the run folder FounderForge wrote. With \u201cuse its trait settings\u201d ticked, the traits you defined in FounderForge are loaded too, so the \u201cnew simulation settings\u201d block is not needed. Later blocks must fit your data: a SNP chip, for example, cannot have more markers per chromosome than the data has.' },
 
     // ---------------------------------------------------------------- Setup
     { type: 'simparam_new', cat: 'setup', doc: 'SimParam$new',

@@ -123,6 +123,25 @@ app_server <- function(input, output, session) {
     session$sendCustomMessage("bsr_export_data", c(list(nonce = req$nonce, kind = req$kind), out))
   })
 
+  # ---- FounderForge runs (see founderforge.R) ----
+  ff_reply <- function(req, info) session$sendCustomMessage("bsr_ff_info", c(list(nonce = req$nonce), info))
+  shiny::observeEvent(input$bsr_ff_check, {
+    req <- input$bsr_ff_check
+    ff_reply(req, ff_run_info(req$path))
+  })
+  shiny::observeEvent(input$bsr_ff_pick, {
+    req <- input$bsr_ff_pick
+    start <- if (is.null(req$start)) "" else ff_run_dir(req$start)
+    picked <- tryCatch(list(path = ff_choose_dir(dirname(start))), error = function(e) list(error = conditionMessage(e)))
+    if (!is.null(picked$error)) return(ff_reply(req, list(ok = FALSE, noDialog = TRUE, error = picked$error)))
+    if (is.null(picked$path)) return(ff_reply(req, list(ok = FALSE, cancelled = TRUE)))
+    ff_reply(req, ff_run_info(picked$path))
+  })
+  shiny::observeEvent(input$bsr_ff_launch, {
+    res <- tryCatch(ff_launch(), error = function(e) list(ok = FALSE, installed = TRUE, error = conditionMessage(e)))
+    session$sendCustomMessage("bsr_ff_launched", res)
+  })
+
   output$pops_table <- shiny::renderTable({
     shiny::req(last()$summary$pops)
   }, striped = TRUE, hover = TRUE, digits = 4, na = "")

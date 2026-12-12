@@ -28,6 +28,7 @@
   });
   BSR.workspace = ws;
   BSR.initMultiSelect(ws);
+  BSR.ff.init(ws);
   ws.addChangeListener(Blockly.Events.disableOrphans);
 
   const EMPTY = {
@@ -91,6 +92,7 @@
 
   // ---- Live refresh: code pane, problems, properties ----
   let lastProblems = [];
+  BSR.refresh = () => refresh();
   function refresh() {
     $('bsr-rcode').textContent = BSR.generate(ws, { full: false, tracked: BSR.settings.metrics }).code;
     lastProblems = BSR.validate(ws);

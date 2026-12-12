@@ -21,7 +21,7 @@
 
   R.addReservedWords(
     'if,else,repeat,while,function,for,next,break,TRUE,FALSE,NULL,Inf,NaN,NA,NA_integer_,NA_real_,' +
-    'NA_character_,in,SP,founderPop,c,t,T,F,library,print,seq,seq_len,set.seed,mean,var,sum'
+    'NA_character_,in,SP,founderPop,founderforge_run,c,t,T,F,library,print,seq,seq_len,set.seed,mean,var,sum'
   );
 
   R.init = function (workspace) {
@@ -108,13 +108,28 @@
 
   // Multi-threaded AlphaSimR is not reproducible under set.seed(), so the start
   // block's "reproducible" option pins it to one thread.
-  F.simparam_new = (b) => {
+  const isRepro = (b) => {
     const root = b.getRootBlock();
     // blocks generated inside a recipe live in a temporary workspace: use the
     // program's start block, remembered by BSR.generate
-    const repro = root && root.type === 'sim_start' ? f(root, 'REPRO') === 'TRUE' : !!R.repro_;
-    return 'SP <- SimParam$new(founderPop)\n' +
-      (repro ? 'SP$nThreads <- 1L  # one thread, so the same seed gives the same results\n' : '');
+    return root && root.type === 'sim_start' ? f(root, 'REPRO') === 'TRUE' : !!R.repro_;
+  };
+  const ONE_THREAD = 'SP$nThreads <- 1L  # one thread, so the same seed gives the same results\n';
+  F.simparam_new = (b) => 'SP <- SimParam$new(founderPop)\n' + (isRepro(b) ? ONE_THREAD : '');
+
+  // A founder population (and optionally SP) saved by FounderForge.
+  F.founders_founderforge = (b) => {
+    const d = BSR.ffInfo(b);
+    const folder = f(b, 'FOLDER') || '';
+    const run = (d && d.ok && d.path === folder ? d.run : folder).replace(/\\/g, '/');
+    let code = '# founder population prepared with FounderForge\n' +
+      'founderforge_run <- ' + R.quote_(run) + '\n' +
+      'founderPop <- readRDS(file.path(founderforge_run, "founder_population", "founder_pop.rds"))\n';
+    if (f(b, 'USESP') === 'TRUE' && !(d && d.ok && d.path === folder && !d.hasSP)) {
+      code += 'SP <- readRDS(file.path(founderforge_run, "founder_population", "sim_param.rds"))  # traits from FounderForge\n' +
+        (isRepro(b) ? ONE_THREAD : '');
+    }
+    return code;
   };
 
   F.set_vare = (b) => 'SP$setVarE(' + f(b, 'MODE') + ' = ' + val(b, 'VALUE', '0.5') + ')\n';

@@ -24,7 +24,13 @@
     contents: [
       cat('Start', 'start', ofCat('start')),
       cat('Recipes', 'recipes', [label('Ready-made steps. Right-click one \u2192 Unpack to see its blocks.')].concat(ofCat('recipes'))),
-      cat('Founders', 'founders', ofCat('founders')),
+      cat('Founders', 'founders', [
+        label('Simulated founder genomes'),
+        entry('founders_quickhaplo'), entry('founders_runmacs'), entry('founders_runmacs2'),
+        label('Your own marker data, prepared in FounderForge'),
+        { kind: 'button', text: 'Open FounderForge\u2026', callbackKey: 'bsr_founderforge' },
+        entry('founders_founderforge'),
+      ]),
       cat('Setup', 'setup', [
         entry('simparam_new'),
         label('Traits'), entry('trait_add_a'), entry('trait_add_ad'), entry('trait_add_ag'), entry('trait_add_ae'),

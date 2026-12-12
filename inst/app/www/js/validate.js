@@ -82,6 +82,10 @@
       if ((b.type === 'track_metrics' || b.type === 'record_stat') && !have.has('trait')) {
         add(b, 'warning', 'No trait is defined, so genetic metrics will be empty.');
       }
+      if (s.check) s.check(b, (level, msg) => add(b, level, msg), have);
+      if (b.type === 'simparam_new' && have.has('ffSP')) {
+        add(b, 'warning', 'This replaces the trait settings loaded from the FounderForge run, so its traits are lost. Remove this block, or untick \u201cuse its trait settings\u201d on the founders block.');
+      }
       const sets = typeof s.sets === 'function' ? s.sets(b) : s.sets || [];
       for (const x of sets) have.add(x);
       if (sets.indexOf('pop') >= 0) popMade = true;

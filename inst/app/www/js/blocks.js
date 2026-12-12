@@ -6,11 +6,28 @@
   const BSR = globalThis.BSR;
   BSR.advanced = BSR.advanced || false;
 
+  // A folder path: the block shows the folder's name, clicking opens a folder dialog
+  // (founderforge.js), and the full path can still be typed when no dialog is available.
+  class FolderField extends Blockly.FieldTextInput {
+    getText_() {
+      const v = (this.getValue() || '').replace(/[\\/]+$/, '');
+      return v ? v.split(/[\\/]/).pop() : 'choose a folder\u2026';
+    }
+    showEditor_(e) {
+      const b = this.getSourceBlock();
+      if (!this.typing && BSR.ff && b && !b.isInFlyout) { BSR.ff.pick(b); return; }
+      this.typing = false;
+      super.showEditor_(e);
+    }
+  }
+  BSR.FolderField = FolderField;
+
   function makeField(a) {
     switch (a.kind) {
       case 'choice': return new Blockly.FieldDropdown(a.opts);
       case 'bool': return new Blockly.FieldCheckbox(a.def ? 'TRUE' : 'FALSE');
       case 'text': return new Blockly.FieldTextInput(a.def || '');
+      case 'folder': return new FolderField(a.def || '');
       case 'numf': return new Blockly.FieldNumber(a.def, a.min, a.max, a.precision);
       case 'var': return new Blockly.FieldVariable(a.def);
       default: throw new Error('Unknown field kind ' + a.kind);
@@ -42,7 +59,7 @@
     switch (a.kind) {
       case 'bool': return (v === 'TRUE') === !!a.def;
       case 'numf': return Number(v) === Number(a.def);
-      case 'text': return (v || '') === (a.def || '');
+      case 'text': case 'folder': return (v || '') === (a.def || '');
       default: return v === a.def;
     }
   };

@@ -24,6 +24,9 @@ Imports:
     parallel,
     plotly
 Suggests:
+    FounderForge,
+    tcltk,
     testthat (>= 3.0.0)
+Remotes: ebenogoe/FounderForge
 Config/testthat/edition: 3
 RoxygenNote: 7.3.3

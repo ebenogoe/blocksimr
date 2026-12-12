@@ -60,12 +60,14 @@
 
     const title = d ? d.title : builtin ? builtin[0]
       : s && s.recipe ? 'Recipe: ' + s.title
+      : s && s.title ? s.title
       : block.type === 'sim_start' ? 'When Run is clicked' : block.type.replace(/_/g, ' ');
     html += '<div class="bsr-prop-title">' + esc(title) + '</div>';
     const fn = s && s.call ? s.call + '()' : s && s.doc ? s.doc + '()' : null;
     if (fn) html += '<div class="bsr-prop-fn"><code>' + esc(fn.replace(/^SP\$/, 'SP$')) + '</code></div>';
     const help = s ? s.help : builtin ? builtin[1] : '';
     if (help) html += '<p>' + esc(help) + '</p>';
+    if (s && s.panel) html += s.panel(block);
     if (s && s.recipe) {
       html += '<div class="bsr-recipe-box"><button type="button" class="bsr-btn bsr-outline" data-unpack="1">Unpack into blocks</button>' +
         '<span class="bsr-muted bsr-small">This is a recipe: it stands for several ordinary blocks. Unpack replaces it with them, ' +
@@ -112,6 +114,7 @@
         ' help page <code>' + esc((d.rd || '').replace(/\.Rd$/, '')) + '</code>.</p></details>';
     }
     box.innerHTML = html;
+    if (s && s.wirePanel) s.wirePanel(box, block);
     const up = box.querySelector('[data-unpack]');
     if (up) up.addEventListener('click', () => BSR.unpackRecipe(block));
   };

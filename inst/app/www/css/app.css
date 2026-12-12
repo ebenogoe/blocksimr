@@ -183,7 +183,7 @@ body.bsr-resizing iframe, body.bsr-resizing .js-plotly-plot { pointer-events: no
   font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
 }
 #bsr-export-menu { min-width: 236px; }
-body.bsr-exporting, body.bsr-exporting * { cursor: progress !important; }
+body.bsr-exporting, body.bsr-exporting *, body.bsr-busy, body.bsr-busy * { cursor: progress !important; }
 .bsr-checklist, .bsr-form { padding: 6px 10px; max-height: 340px; overflow: auto; }
 .bsr-checklist .bsr-check, .bsr-form .bsr-check { display: flex; margin: 3px 0; }
 .bsr-form { width: 290px; }
@@ -385,3 +385,17 @@ kbd { font: 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line);
 }
 .bsr-multi-pill[hidden] { display: none; }
 .bsr-multi-pill b { color: var(--text); font-weight: 600; }
+
+/* ---- FounderForge run (Properties pane) ---- */
+.bsr-ff-box { margin: 10px 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fafbfc; }
+.bsr-ff-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bsr-ff-path { margin-top: 3px; font: 12px var(--mono); word-break: break-all; color: var(--text); }
+.bsr-ff-sum { margin-top: 8px; font-size: 12.5px; color: var(--text); line-height: 1.5; }
+.bsr-ff-actions { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.bsr-ff-actions .bsr-spacer { flex: 1; }
+/* Buttons inside the block palette (e.g. Open FounderForge...) look like app buttons */
+.blocklyFlyoutButton { fill: #fff; }
+.blocklyFlyoutButton .blocklyFlyoutButtonBackground { fill: #fff; stroke: #c9ced4; stroke-width: 1px; }
+.blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground { fill: #f3f6f9; }
+.blocklyFlyoutButtonShadow { display: none; }
+.blocklyFlyoutButton .blocklyText { fill: #1f2328; font-weight: 500; }
