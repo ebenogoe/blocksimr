@@ -173,6 +173,17 @@ body.bsr-resizing iframe, body.bsr-resizing .js-plotly-plot { pointer-events: no
 .bsr-menu > button:hover { background: #e8f0fb; }
 .bsr-menu > button .bsr-ico { color: #57606a; }
 .bsr-menu-sep { height: 1px; background: var(--line-soft); margin: 4px 0; }
+.bsr-menu > button:disabled { color: #9aa3ad; }
+.bsr-menu > button:disabled .bsr-ico { color: #b6bdc5; }
+.bsr-menu > button:disabled:hover { background: none; }
+.bsr-menu-hint { margin-left: auto; padding-left: 22px; color: var(--muted); font-size: 11.5px; }
+.bsr-menu > button:disabled .bsr-menu-hint { color: #b6bdc5; }
+.bsr-menu-label {
+  padding: 8px 14px 3px 10px; margin-top: 4px; border-top: 1px solid var(--line-soft);
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+}
+#bsr-export-menu { min-width: 236px; }
+body.bsr-exporting, body.bsr-exporting * { cursor: progress !important; }
 .bsr-checklist, .bsr-form { padding: 6px 10px; max-height: 340px; overflow: auto; }
 .bsr-checklist .bsr-check, .bsr-form .bsr-check { display: flex; margin: 3px 0; }
 .bsr-form { width: 290px; }

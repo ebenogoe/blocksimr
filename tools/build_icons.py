@@ -14,7 +14,8 @@ MAP = {  # app name -> Lucide name
     "template": "layout-template", "keys": "keyboard", "metrics": "list-checks", "series": "layers",
     "panels": "layout-grid", "single": "chart-line", "options": "sliders-horizontal",
     "image": "image-down", "table": "sheet", "unpack": "package-open", "caret": "chevron-down",
-    "link": "external-link",
+    "link": "external-link", "csv": "file-spreadsheet", "rdata": "database", "zip": "file-archive",
+    "plotfile": "file-image",
     # template illustrations
     "blocks": "blocks", "repeat": "repeat", "gain": "trending-up", "measure": "ruler", "select": "filter",
     "cross": "git-merge", "random": "dices", "pop": "users", "loss": "trending-down", "dna": "dna",

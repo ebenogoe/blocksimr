@@ -156,7 +156,7 @@
         (i.cores ? esc(i.cores) + ' ' : '') + 'threads, which is faster for large simulations.</li>' +
         '<li>Project files (<code>.bsim</code>) are plain-text JSON with your blocks, tracked metrics and plot settings. ' +
         'They do not contain results: open the project and run it again.</li>' +
-        '<li><b>Export R script</b> saves a stand-alone script that runs in any R session with AlphaSimR installed ' +
+        '<li><b>Export</b> saves the R script, the results as CSV, the plot, the R objects (.RData) or all of it in one .zip. The R script runs in any R session with AlphaSimR installed ' +
         '(the small metric-tracking helpers are included). Keep it with your results as the exact record of what was simulated.</li>' +
         '<li>Populations live in memory. Thousands of individuals with dense SNP chips over many cycles can need several GB of RAM ' +
         'and minutes per run; start small and scale up.</li>' +

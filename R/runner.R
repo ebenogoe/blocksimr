@@ -54,6 +54,13 @@ new_runner <- function() {
     list(out = out, done = TRUE, result = result, summary = summary)
   }
 
+  # Call a worker function on what the last run left behind (for exports).
+  call_fn <- function(fn, args = list()) {
+    if (is.null(rs) || !rs$is_alive()) stop("No results to export yet: run the simulation first.")
+    if (busy) stop("A simulation is running. Export again when it has finished.")
+    rs$run(fn, args)
+  }
+
   stop_run <- function() {
     if (!is.null(rs) && busy) rs$interrupt()
     invisible(TRUE)
@@ -65,7 +72,7 @@ new_runner <- function() {
     busy <<- FALSE
   }
 
-  list(start = start, run = run, poll = poll, stop = stop_run, close = close,
+  list(start = start, run = run, poll = poll, stop = stop_run, close = close, call = call_fn,
        is_busy = function() busy,
        version = function() alphasimr_version)
 }

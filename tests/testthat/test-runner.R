@@ -51,3 +51,35 @@ test_that("runner streams output, reports errors, stops, and recovers", {
   expect_true(p$result$ok)
   expect_match(p$all_out, "alive")
 })
+
+test_that("exports read what the last run left behind", {
+  runner <- new_runner()
+  on.exit(runner$close())
+  runner$start()
+  runner$run(paste(
+    "founderPop <- quickHaplo(nInd = 20, nChr = 1, segSites = 20)",
+    "SP <- SimParam$new(founderPop); SP$addTraitA(5); SP$setVarE(h2 = 0.5)",
+    "pop <- newPop(founderPop)",
+    "pop2 <- randCross(pop, nCrosses = 5, nProgeny = 2)",
+    ".bsr_results <- data.frame(stat = 'meanG', series = 'pop', step = 1L, trait = 1L, value = 0.1)",
+    sep = "\n"))
+  p <- wait_done(runner)
+  expect_true(p$result$ok)
+
+  ind <- runner$call(worker_individuals)
+  expect_equal(nrow(ind), 30)
+  expect_setequal(unique(ind$population), c("pop", "pop2"))
+  expect_true(all(c("id", "mother", "father", "sex", "gv_Trait1", "pheno_Trait1") %in% names(ind)))
+  expect_true(all(ind$mother[ind$population == "pop2"] %in% ind$id[ind$population == "pop"]))
+
+  f <- tempfile(fileext = ".RData")
+  on.exit(unlink(f), add = TRUE)
+  expect_gt(runner$call(worker_save_objects, list(path = f)), 0)
+  e <- new.env()
+  load(f, envir = e)
+  expect_true(all(c("SP", "pop", "pop2", "founderPop", "tracked_metrics") %in% ls(e)))
+  expect_s4_class(e$pop2, "Pop")
+  expect_equal(nrow(e$tracked_metrics), 1)
+
+  expect_match(csv_text(p$summary$pops), "^\"name\",\"class\"")
+})

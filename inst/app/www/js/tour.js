@@ -40,7 +40,7 @@
     { target: () => $('pane-bottom'), before: tabFirst('pane-bottom-populations'), title: 'Populations',
       text: 'After a run, every population in the program is listed with its size and summary statistics, like the Environment pane in RStudio.' },
     { target: () => $('pane-top'), before: tabFirst('pane-top-rcode'), title: 'The R code',
-      text: 'Your blocks as an ordinary AlphaSimR script. <b>Export R script</b> saves it; it runs in R without blocksimr, which makes it a good way to start learning AlphaSimR itself.' },
+      text: 'Your blocks as an ordinary AlphaSimR script. <b>Export</b> saves it as an R script, along with the results, plots and R objects of the last run; it runs in R without blocksimr, which makes it a good way to start learning AlphaSimR itself.' },
     { target: () => $('bsr-new'), title: 'Templates',
       text: '<b>New…</b> starts a project from a template: genetic drift, genomic selection, phenotypic vs genomic selection, doubled-haploid line development, and animal breeding with sexes.' },
     { target: () => $('bsr-help'), title: 'That’s it',

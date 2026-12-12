@@ -6,8 +6,9 @@ app_ui <- function(www) {
   btn <- function(id, label, title, cls = "bsr-btn", icon = NULL, ...) {
     tags$button(id = id, type = "button", class = cls, title = title, `data-icon` = icon, label, ...)
   }
-  item <- function(action, icon, label) {
-    tags$button(type = "button", role = "menuitem", `data-action` = action, `data-icon` = icon, label)
+  item <- function(action, icon, label, hint = NULL) {
+    tags$button(type = "button", role = "menuitem", `data-action` = action, `data-icon` = icon, label,
+                if (!is.null(hint)) tags$span(class = "bsr-menu-hint", hint))
   }
 
   # A pane with a flat tab strip (RStudio-style). `tabs` is a named list of contents.
@@ -36,7 +37,20 @@ app_ui <- function(www) {
     btn("bsr-new", "New\u2026", "New project from a template (Ctrl+N)", icon = "new"),
     btn("bsr-open", "Open\u2026", "Open a .bsim project file (Ctrl+O)", icon = "open"),
     btn("bsr-save", "Save", "Save the project (Ctrl+S; Ctrl+Shift+S: save as)", icon = "save"),
-    btn("bsr-export", "Export R script", "Save the generated AlphaSimR script", icon = "export"),
+    tags$div(class = "bsr-menu-wrap",
+      btn("bsr-export", "Export", "Save the R script, results, plots or R objects", icon = "export",
+          `aria-haspopup` = "true"),
+      tags$div(id = "bsr-export-menu", class = "bsr-menu", role = "menu",
+        item("script", "export", "R script", ".R"),
+        tags$div(class = "bsr-menu-label", "From the last run"),
+        item("metrics", "csv", "Tracked metrics", ".csv"),
+        item("pops", "pop", "Population summary", ".csv"),
+        item("individuals", "csv", "Individual records", ".csv"),
+        item("plot-png", "plotfile", "Current plot", ".png"),
+        item("plot-svg", "plotfile", "Current plot", ".svg"),
+        item("objects", "rdata", "R objects", ".RData"),
+        tags$div(class = "bsr-menu-sep"),
+        item("bundle", "zip", "Everything", ".zip"))),
     tags$div(class = "bsr-sep"),
     tags$label(class = "bsr-check", title = "Show every AlphaSimR argument on the blocks, not only the essential ones",
       tags$input(type = "checkbox", id = "bsr-advanced"), "All arguments"),
@@ -102,7 +116,7 @@ app_ui <- function(www) {
     tags$script(src = "bsr/blockly/msg/en.js"),
     tags$script(src = "bsrplotly/plotly-latest.min.js"),
     lapply(c("spec", "icons", "blocks", "generator_r", "recipes", "validate", "toolbox", "layout", "ui",
-             "metrics", "plots", "props", "templates", "tour", "lessons", "bridge"),
+             "metrics", "plots", "props", "templates", "tour", "lessons", "bridge", "export"),
            function(f) tags$script(src = sprintf("bsr/js/%s.js?v=%s", f, v)))
   )
 }

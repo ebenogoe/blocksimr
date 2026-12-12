@@ -18,7 +18,8 @@ generated script is always one tab away and can be exported.
   genomic prediction and measurement. Every block shows AlphaSimR's own help for its arguments.
 - **Recipe blocks** for whole steps (set up a population, cycles of phenotypic or genomic selection,
   random mating). Right-click → *Unpack* replaces a recipe with the blocks it is made of.
-- **Live R code**, plus **Export R script** for a stand-alone script that runs with AlphaSimR alone.
+- **Live R code**, and **Export** for a stand-alone script that runs with AlphaSimR alone.
+- **Export results** of the last run: tracked metrics, population summaries and individual records (CSV), the plot (PNG or SVG), the R objects (.RData), or everything in one .zip with a README.
 - **Tracked metrics** (genetic mean and variance, heritability, Ne, heterozygosity, prediction
   accuracy and more), plotted per cycle, with earlier runs kept for comparison.
 - **Problem checks** before running, and run-time errors traced back to the block that caused them.

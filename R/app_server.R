@@ -90,6 +90,37 @@ app_server <- function(input, output, session) {
       session$sendCustomMessage("bsr_tab", list(id = "pane-bottom-plots"))
     }
     send_runs(isTRUE(res$ok))
+    pops <- p$summary$pops
+    session$sendCustomMessage("bsr_data", list(pops = if (is.null(pops)) 0L else nrow(pops)))
+  })
+
+  # Exports of what the last run left behind. Replies go back over the websocket
+  # (not a download URL), so the page can save them with the native save dialog.
+  shiny::observeEvent(input$bsr_export_req, {
+    req <- input$bsr_export_req
+    no_run <- "No results to export yet: run the simulation first."
+    out <- tryCatch(switch(req$kind,
+      pops = {
+        d <- last()$summary$pops
+        if (is.null(d)) stop(no_run)
+        list(text = csv_text(d))
+      },
+      individuals = {
+        d <- runner$call(worker_individuals)
+        if (is.null(d)) stop(no_run)
+        list(text = csv_text(d))
+      },
+      objects = {
+        f <- tempfile(fileext = ".RData")
+        n <- runner$call(worker_save_objects, list(path = f))
+        if (!n || !file.exists(f)) stop(no_run)
+        b <- readBin(f, "raw", file.size(f))
+        unlink(f)
+        list(b64 = jsonlite::base64_enc(b))
+      },
+      stop("Unknown export: ", req$kind)),
+      error = function(e) list(error = conditionMessage(e)))
+    session$sendCustomMessage("bsr_export_data", c(list(nonce = req$nonce, kind = req$kind), out))
   })
 
   output$pops_table <- shiny::renderTable({
@@ -99,4 +130,11 @@ app_server <- function(input, output, session) {
   output$other_table <- shiny::renderTable({
     shiny::req(last()$summary$other)
   }, striped = TRUE, hover = TRUE, na = "")
+}
+
+csv_text <- function(d) {
+  con <- textConnection(NULL, "w")
+  on.exit(close(con))
+  utils::write.csv(d, con, row.names = FALSE, na = "NA")
+  paste0(paste(textConnectionValue(con), collapse = "\n"), "\n")
 }

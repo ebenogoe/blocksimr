@@ -72,6 +72,48 @@ worker_summary <- function() {
   )
 }
 
+# One row per individual in every population: id, parents, sex, and the genetic
+# value, phenotype and EBV of each trait. NULL when there are no populations.
+worker_individuals <- function() {
+  env <- globalenv()
+  out <- list()
+  for (n in sort(ls(env))) {
+    x <- get(n, envir = env)
+    if (!methods::is(x, "Pop") || x@nInd == 0L) next
+    d <- data.frame(population = n, id = x@id, mother = x@mother, father = x@father,
+                    sex = x@sex, stringsAsFactors = FALSE)
+    for (slot in c("gv", "pheno", "ebv")) {
+      m <- methods::slot(x, slot)
+      if (!is.matrix(m) || nrow(m) != x@nInd || ncol(m) == 0L) next
+      nm <- colnames(m)
+      if (is.null(nm) || anyNA(nm) || any(!nzchar(nm))) nm <- paste0("Trait", seq_len(ncol(m)))
+      for (j in seq_len(ncol(m))) d[[paste0(slot, "_", nm[j])]] <- m[, j]
+    }
+    out[[n]] <- d
+  }
+  if (!length(out)) return(NULL)
+  cols <- unique(unlist(lapply(out, names), use.names = FALSE))
+  out <- lapply(out, function(d) { d[setdiff(cols, names(d))] <- NA; d[cols] })
+  res <- do.call(rbind, unname(out))
+  rownames(res) <- NULL
+  res
+}
+
+# Save the objects the last run left behind (populations, SP, numbers) to an
+# .RData file, plus the tracked metrics as `tracked_metrics`. Returns how many.
+worker_save_objects <- function(path) {
+  env <- globalenv()
+  keep <- Filter(function(n) !is.function(get(n, envir = env)), ls(env))
+  e <- new.env()
+  for (n in keep) assign(n, get(n, envir = env), envir = e)
+  if (exists(".bsr_results", envir = env, inherits = FALSE) && !exists("tracked_metrics", envir = e)) {
+    assign("tracked_metrics", get(".bsr_results", envir = env), envir = e)
+  }
+  if (!length(keep)) return(0L)
+  save(list = ls(e), envir = e, file = path)
+  length(ls(e))
+}
+
 worker_init <- function() {
   # Generated scripts call AlphaSimR functions unqualified, as its vignettes do,
   # so the worker attaches AlphaSimR and the packages it depends on.

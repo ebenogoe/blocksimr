@@ -253,15 +253,13 @@
     e.target.value = '';
   });
 
-  function exportR() {
-    const text = BSR.generate(ws, { full: true, tracked: BSR.settings.metrics }).code;
-    BSR.saveText(text, BSR.projectBaseName() + '.R', 'text/plain', { description: 'R script', accept: { 'text/plain': ['.R'] } });
-  }
+  // Used by export.js
+  BSR.scriptText = () => BSR.generate(ws, { full: true, tracked: BSR.settings.metrics }).code;
+  BSR.projectJson = projectJson;
 
   $('bsr-new').addEventListener('click', () => BSR.showTemplates());
   $('bsr-open').addEventListener('click', openProject);
   $('bsr-save').addEventListener('click', () => saveProject(false));
-  $('bsr-export').addEventListener('click', exportR);
 
   // ---- Help menu ----
   BSR.ui.menu($('bsr-help'), $('bsr-help-menu'));
