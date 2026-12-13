@@ -16,7 +16,7 @@ function load(www) {
   });
   require(path.join(www, 'blockly', 'blocks_compressed.js'));
   Blockly.setLocale(require(path.join(www, 'blockly', 'msg', 'en.js')));
-  for (const f of ['spec.js', 'blocks.js', 'generator_r.js', 'recipes.js', 'validate.js']) {
+  for (const f of ['spec.js', 'blocks.js', 'generator_r.js', 'recipes.js', 'validate.js', 'diagram.js']) {
     vm.runInThisContext(fs.readFileSync(path.join(www, 'js', f), 'utf8'), { filename: f });
   }
   const BSR = globalThis.BSR;

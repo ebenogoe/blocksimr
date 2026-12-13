@@ -454,3 +454,20 @@ kbd { font: 11.5px var(--mono); padding: 1px 5px; border: 1px solid var(--line);
 /* Pane tabs shrink (with an ellipsis; the tooltip has the full name) rather than run past the pane edge. */
 .bsr-tabstrip { min-width: 0; overflow: hidden; }
 .bsr-tab { flex: 0 1 auto; min-width: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Diagram (scheme drawn from the blocks) ---- */
+.bsr-diagram { display: flex; flex-direction: column; background: #fff; container-type: inline-size; container-name: dgpane; }
+.bsr-dg-view { flex: 1; min-height: 0; overflow: auto; padding: 4px; }
+.bsr-dg-view svg { display: block; margin: 0 auto; }
+.bsr-dg-zoom { font-size: 12px; color: var(--muted); margin-left: 4px; min-width: 34px; }
+.bsr-dg-note { flex: 0 0 auto; font-size: 12px; color: var(--muted); padding: 0 10px 4px; }
+.bsr-dg-note:empty { display: none; }
+.bsr-dg-view [data-block] { cursor: pointer; }
+.bsr-dg-view .bsr-dg-node:hover > rect { filter: brightness(.96); }
+.bsr-dg-view .bsr-dg-sel > rect { stroke: #1a73e8; stroke-width: 2.2px; }
+.bsr-dg-view text.bsr-dg-sel { fill: #1a73e8; }
+.bsr-dg-view .bsr-dg-frame.bsr-dg-sel > rect { stroke: #1a73e8; stroke-dasharray: none; }
+@container dgpane (max-width: 420px) {
+  .bsr-diagram .bsr-tb-label { display: none; }
+  .bsr-diagram .bsr-tb { padding: 0 6px; }
+}

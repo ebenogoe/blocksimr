@@ -41,6 +41,8 @@
       text: 'After a run, each population is listed with its size and summary statistics, similar to the Environment pane in RStudio.' },
     { target: () => $('pane-top'), before: tabFirst('pane-top-rcode'), title: 'The R code',
       text: 'The program as a standard AlphaSimR script. <b>Export</b> saves it together with the results, plots and R objects of the last run. The script runs in R without blocksimr.' },
+    { target: () => $('pane-top'), before: tabFirst('pane-top-diagram'), title: 'Scheme diagram',
+      text: 'The same program drawn as a breeding scheme: populations as boxes, the steps between them, loops as frames, and dashed arrows to where each new cycle starts. Click a box to select its block; the diagram can be saved as SVG or PNG.' },
     { target: () => $('bsr-new'), title: 'Templates',
       text: '<b>New…</b> opens a template: genetic drift, genomic selection, phenotypic versus genomic selection, doubled-haploid line development, and animal breeding with separate sexes.' },
     { target: () => $('bsr-help'), title: 'End of tour',

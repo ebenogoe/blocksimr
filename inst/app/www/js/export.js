@@ -139,6 +139,7 @@
     s += row(name + '.R', ['The AlphaSimR script generated from the blocks. It runs in any',
       'R session with AlphaSimR installed: Rscript ' + name + '.R']);
     s += row(name + '.bsim', ['The block project. Open it in blocksimr with Open.']);
+    if (have.diagram) s += row('diagram.svg, diagram.png', ['The breeding scheme drawn from the blocks (Diagram tab).']);
     if (have.metrics) s += row('tracked-metrics.csv', ['Every value recorded by "track metrics" blocks, one row per',
       'run, series, metric, trait and step (all runs of this session).']);
     if (have.pops) s += row('population-summary.csv', ['One row per population at the end of the last run.']);
@@ -175,6 +176,13 @@
         } catch (e) { /* not available: leave it out, the README says what is there */ }
       }
     }
+    if (BSR.hasDiagram && BSR.hasDiagram()) {
+      try {
+        add('diagram.svg', new Uint8Array(await (await BSR.diagramBlob('svg')).arrayBuffer()));
+        add('diagram.png', new Uint8Array(await (await BSR.diagramBlob('png')).arrayBuffer()));
+        have.diagram = true;
+      } catch (e) { /* leave the diagram out */ }
+    }
     if (hasPlot()) {
       try {
         add('plot.png', new Uint8Array(await (await plotBlob('png')).arrayBuffer()));
@@ -194,6 +202,8 @@
     individuals: () => save(base() + '-individual-records.csv', 'csv', async () => (await request('individuals')).text),
     'plot-png': () => save(base() + '-plot.png', 'png', () => plotBlob('png')),
     'plot-svg': () => save(base() + '-plot.svg', 'svg', () => plotBlob('svg')),
+    'diagram-svg': () => save(base() + '-diagram.svg', 'svg', () => BSR.diagramBlob('svg')),
+    'diagram-png': () => save(base() + '-diagram.png', 'png', () => BSR.diagramBlob('png')),
     objects: () => save(base() + '.RData', 'RData', async () => b64bytes((await request('objects')).b64)),
     bundle: () => save(base() + '.zip', 'zip', bundle),
   };
@@ -204,6 +214,8 @@
     objects: () => BSR.lastRunData.pops > 0 || 'Run the simulation first',
     'plot-png': () => hasPlot() || 'No plot yet',
     'plot-svg': () => hasPlot() || 'No plot yet',
+    'diagram-svg': () => (BSR.hasDiagram && BSR.hasDiagram()) || 'No breeding scheme to draw yet',
+    'diagram-png': () => (BSR.hasDiagram && BSR.hasDiagram()) || 'No breeding scheme to draw yet',
   };
 
   const menu = $('bsr-export-menu');

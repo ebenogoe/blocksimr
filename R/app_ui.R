@@ -42,6 +42,8 @@ app_ui <- function(www) {
           `aria-haspopup` = "true"),
       tags$div(id = "bsr-export-menu", class = "bsr-menu", role = "menu",
         item("script", "export", "R script", ".R"),
+        item("diagram-svg", "diagram", "Scheme diagram", ".svg"),
+        item("diagram-png", "diagram", "Scheme diagram", ".png"),
         tags$div(class = "bsr-menu-label", "From the last run"),
         item("metrics", "csv", "Tracked metrics", ".csv"),
         item("pops", "pop", "Population summary", ".csv"),
@@ -78,6 +80,7 @@ app_ui <- function(www) {
     "Properties" = tags$div(id = "bsr-props", class = "bsr-scroll bsr-props"),
     "Metrics" = tags$div(id = "bsr-metrics", class = "bsr-scroll bsr-props"),
     "R Code" = tags$pre(id = "bsr-rcode", class = "bsr-scroll bsr-code"),
+    "Diagram" = tags$div(id = "bsr-diagram", class = "bsr-fill bsr-diagram"),
     "Console" = tags$pre(id = "bsr-console", class = "bsr-scroll bsr-code bsr-console")
   ))
 
@@ -119,7 +122,7 @@ app_ui <- function(www) {
     tags$script(src = "bsr/blockly/msg/en.js"),
     tags$script(src = "bsrplotly/plotly-latest.min.js"),
     lapply(c("spec", "icons", "blocks", "generator_r", "recipes", "validate", "toolbox", "layout", "ui",
-             "metrics", "plots", "plotedit", "props", "templates", "tour", "lessons", "multiselect", "founderforge", "bridge", "export"),
+             "metrics", "plots", "plotedit", "props", "diagram", "templates", "tour", "lessons", "multiselect", "founderforge", "bridge", "export"),
            function(f) tags$script(src = sprintf("bsr/js/%s.js?v=%s", f, v)))
   )
 }

@@ -1,0 +1,522 @@
+{
+ "format": "blocksimr",
+ "version": 1,
+ "title": "diagram edge cases",
+ "settings": {},
+ "workspace": {
+  "blocks": {
+   "languageVersion": 0,
+   "blocks": [
+    {
+     "type": "sim_start",
+     "x": 20,
+     "y": 20,
+     "fields": {
+      "REPRO": true,
+      "SEED": 1
+     },
+     "next": {
+      "block": {
+       "type": "founders_quickhaplo",
+       "inputs": {
+        "NIND": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 60
+          }
+         }
+        },
+        "NCHR": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 3
+          }
+         }
+        },
+        "SEGSITES": {
+         "shadow": {
+          "type": "math_number",
+          "fields": {
+           "NUM": 50
+          }
+         }
+        }
+       },
+       "next": {
+        "block": {
+         "type": "simparam_new",
+         "next": {
+          "block": {
+           "type": "trait_add_ad",
+           "fields": {
+            "NAME": "Yield"
+           },
+           "inputs": {
+            "NQTL": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 5
+              }
+             }
+            },
+            "MEAN": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0
+              }
+             }
+            },
+            "VAR": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 1
+              }
+             }
+            },
+            "MEANDD": {
+             "shadow": {
+              "type": "math_number",
+              "fields": {
+               "NUM": 0.3
+              }
+             }
+            }
+           },
+           "next": {
+            "block": {
+             "type": "set_vare",
+             "fields": {
+              "MODE": "h2"
+             },
+             "inputs": {
+              "VALUE": {
+               "shadow": {
+                "type": "math_number",
+                "fields": {
+                 "NUM": 0.4
+                }
+               }
+              }
+             },
+             "next": {
+              "block": {
+               "type": "variables_set",
+               "fields": {
+                "VAR": {
+                 "id": "vA"
+                }
+               },
+               "inputs": {
+                "VALUE": {
+                 "block": {
+                  "type": "pop_new"
+                 }
+                }
+               },
+               "next": {
+                "block": {
+                 "type": "variables_set",
+                 "fields": {
+                  "VAR": {
+                   "id": "vB"
+                  }
+                 },
+                 "inputs": {
+                  "VALUE": {
+                   "block": {
+                    "type": "pop_merge",
+                    "inputs": {
+                     "A": {
+                      "block": {
+                       "type": "select_ind",
+                       "fields": {
+                        "USE": "pheno"
+                       },
+                       "inputs": {
+                        "NIND": {
+                         "shadow": {
+                          "type": "math_number",
+                          "fields": {
+                           "NUM": 10
+                          }
+                         }
+                        },
+                        "POP": {
+                         "block": {
+                          "type": "variables_get",
+                          "fields": {
+                           "VAR": {
+                            "id": "vA"
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     },
+                     "B": {
+                      "block": {
+                       "type": "pop_random",
+                       "inputs": {
+                        "NIND": {
+                         "shadow": {
+                          "type": "math_number",
+                          "fields": {
+                           "NUM": 5
+                          }
+                         }
+                        },
+                        "POP": {
+                         "block": {
+                          "type": "variables_get",
+                          "fields": {
+                           "VAR": {
+                            "id": "vA"
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   }
+                  }
+                 },
+                 "next": {
+                  "block": {
+                   "type": "controls_repeat_ext",
+                   "inputs": {
+                    "TIMES": {
+                     "shadow": {
+                      "type": "math_number",
+                      "fields": {
+                       "NUM": 3
+                      }
+                     }
+                    },
+                    "DO": {
+                     "block": {
+                      "type": "controls_for",
+                      "fields": {
+                       "VAR": {
+                        "id": "vY"
+                       }
+                      },
+                      "inputs": {
+                       "FROM": {
+                        "shadow": {
+                         "type": "math_number",
+                         "fields": {
+                          "NUM": 1
+                         }
+                        }
+                       },
+                       "TO": {
+                        "shadow": {
+                         "type": "math_number",
+                         "fields": {
+                          "NUM": 2
+                         }
+                        }
+                       },
+                       "BY": {
+                        "shadow": {
+                         "type": "math_number",
+                         "fields": {
+                          "NUM": 1
+                         }
+                        }
+                       },
+                       "DO": {
+                        "block": {
+                         "type": "variables_set",
+                         "fields": {
+                          "VAR": {
+                           "id": "vB"
+                          }
+                         },
+                         "inputs": {
+                          "VALUE": {
+                           "block": {
+                            "type": "self_pop",
+                            "inputs": {
+                             "POP": {
+                              "block": {
+                               "type": "variables_get",
+                               "fields": {
+                                "VAR": {
+                                 "id": "vB"
+                                }
+                               }
+                              }
+                             },
+                             "NPROG": {
+                              "shadow": {
+                               "type": "math_number",
+                               "fields": {
+                                "NUM": 2
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      },
+                      "next": {
+                       "block": {
+                        "type": "controls_if",
+                        "extraState": {
+                         "hasElse": true
+                        },
+                        "inputs": {
+                         "IF0": {
+                          "block": {
+                           "type": "logic_boolean",
+                           "fields": {
+                            "BOOL": "TRUE"
+                           }
+                          }
+                         },
+                         "DO0": {
+                          "block": {
+                           "type": "variables_set",
+                           "fields": {
+                            "VAR": {
+                             "id": "vH"
+                            }
+                           },
+                           "inputs": {
+                            "VALUE": {
+                             "block": {
+                              "type": "hybrid_cross",
+                              "inputs": {
+                               "FEMALES": {
+                                "block": {
+                                 "type": "variables_get",
+                                 "fields": {
+                                  "VAR": {
+                                   "id": "vA"
+                                  }
+                                 }
+                                }
+                               },
+                               "MALES": {
+                                "block": {
+                                 "type": "variables_get",
+                                 "fields": {
+                                  "VAR": {
+                                   "id": "vB"
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         },
+                         "ELSE": {
+                          "block": {
+                           "type": "variables_set",
+                           "fields": {
+                            "VAR": {
+                             "id": "vH"
+                            }
+                           },
+                           "inputs": {
+                            "VALUE": {
+                             "block": {
+                              "type": "rand_cross",
+                              "inputs": {
+                               "NCROSSES": {
+                                "shadow": {
+                                 "type": "math_number",
+                                 "fields": {
+                                  "NUM": 30
+                                 }
+                                }
+                               },
+                               "POP": {
+                                "block": {
+                                 "type": "variables_get",
+                                 "fields": {
+                                  "VAR": {
+                                   "id": "vB"
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        },
+                        "next": {
+                         "block": {
+                          "type": "track_metrics",
+                          "inputs": {
+                           "POP": {
+                            "block": {
+                             "type": "variables_get",
+                             "fields": {
+                              "VAR": {
+                               "id": "vH"
+                              }
+                             }
+                            }
+                           }
+                          },
+                          "next": {
+                           "block": {
+                            "type": "variables_set",
+                            "fields": {
+                             "VAR": {
+                              "id": "vB"
+                             }
+                            },
+                            "inputs": {
+                             "VALUE": {
+                              "block": {
+                               "type": "select_cross",
+                               "fields": {
+                                "USE": "gv"
+                               },
+                               "inputs": {
+                                "NIND": {
+                                 "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                   "NUM": 5
+                                  }
+                                 }
+                                },
+                                "POP": {
+                                 "block": {
+                                  "type": "variables_get",
+                                  "fields": {
+                                   "VAR": {
+                                    "id": "vH"
+                                   }
+                                  }
+                                 }
+                                },
+                                "NCROSSES": {
+                                 "shadow": {
+                                  "type": "math_number",
+                                  "fields": {
+                                   "NUM": 40
+                                  }
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      }
+                     }
+                    }
+                   },
+                   "next": {
+                    "block": {
+                     "type": "r_code",
+                     "fields": {
+                      "CODE": "print(nInd(B))"
+                     },
+                     "next": {
+                      "block": {
+                       "type": "variables_set",
+                       "fields": {
+                        "VAR": {
+                         "id": "vC"
+                        }
+                       },
+                       "inputs": {
+                        "VALUE": {
+                         "block": {
+                          "type": "make_dh",
+                          "inputs": {
+                           "NDH": {
+                            "shadow": {
+                             "type": "math_number",
+                             "fields": {
+                              "NUM": 2
+                             }
+                            }
+                           },
+                           "POP": {
+                            "block": {
+                             "type": "variables_get",
+                             "fields": {
+                              "VAR": {
+                               "id": "vB"
+                              }
+                             }
+                            }
+                           }
+                          }
+                         }
+                        }
+                       },
+                       "enabled": false
+                      }
+                     }
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  "variables": [
+   {
+    "name": "A",
+    "id": "vA"
+   },
+   {
+    "name": "B",
+    "id": "vB"
+   },
+   {
+    "name": "H",
+    "id": "vH"
+   },
+   {
+    "name": "C",
+    "id": "vC"
+   },
+   {
+    "name": "year",
+    "id": "vY"
+   }
+  ]
+ }
+}
