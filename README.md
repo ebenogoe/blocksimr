@@ -140,7 +140,9 @@ works.
 
 ## Installation
 
-blocksimr requires R (≥ 4.1) and a web browser; Microsoft Edge or Google Chrome is preferred.
+blocksimr requires R (≥ 4.1) and a web browser. It opens in your default browser; in Google
+Chrome, Microsoft Edge or another Chromium browser it gets a window of its own, without tabs or
+an address bar.
 
 ```r
 # install.packages("remotes")

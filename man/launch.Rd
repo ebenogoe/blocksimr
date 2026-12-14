@@ -15,8 +15,10 @@ launch(port = NULL, browser = TRUE)
 Called for its side effect; does not return until the app is stopped.
 }
 \description{
-Opens the editor in its own window (Microsoft Edge in app mode on Windows, so
-there are no browser tabs or address bar). Falls back to the default browser.
+Opens the editor in your default web browser. If that browser is Google
+Chrome, Microsoft Edge or another Chromium browser, the editor gets a window of
+its own, with no tabs or address bar. Other browsers (Firefox, Safari) open it
+in a new tab. On Windows, if the default browser cannot be found, Edge is used.
 }
 \details{
 Simulations run in a separate background R session, so the editor stays

@@ -64,11 +64,7 @@ ff_state <- new.env(parent = emptyenv())
 
 ff_launch <- function() {
   if (!requireNamespace("FounderForge", quietly = TRUE)) return(list(ok = FALSE, installed = FALSE))
-  edge <- find_edge()
-  open_url <- function(url) {
-    if (!is.null(edge)) system2(edge, c(paste0("--app=", url), "--new-window"), wait = FALSE)
-    else utils::browseURL(url)
-  }
+  open_url <- function(url) invisible(open_window(url))
   if (!is.null(ff_state$proc) && ff_state$proc$is_alive()) {
     open_url(ff_state$url)
     return(list(ok = TRUE, installed = TRUE, reused = TRUE))

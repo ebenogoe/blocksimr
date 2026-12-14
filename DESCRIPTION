@@ -22,7 +22,8 @@ Imports:
     jsonlite,
     methods,
     parallel,
-    plotly
+    plotly,
+    utils
 Suggests:
     FounderForge,
     tcltk,

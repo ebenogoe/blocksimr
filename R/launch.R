@@ -24,8 +24,10 @@ blocksimr_app <- function() {
 
 #' Launch the block editor
 #'
-#' Opens the editor in its own window (Microsoft Edge in app mode on Windows, so
-#' there are no browser tabs or address bar). Falls back to the default browser.
+#' Opens the editor in your default web browser. If that browser is Google
+#' Chrome, Microsoft Edge or another Chromium browser, the editor gets a window of
+#' its own, with no tabs or address bar. Other browsers (Firefox, Safari) open it
+#' in a new tab. On Windows, if the default browser cannot be found, Edge is used.
 #'
 #' Simulations run in a separate background R session, so the editor stays
 #' responsive and a running simulation can be stopped. On Windows, closing the
@@ -44,15 +46,109 @@ launch <- function(port = NULL, browser = TRUE) {
   app <- blocksimr_app()
   opener <- FALSE
   if (isTRUE(browser)) {
-    edge <- find_edge()
-    opener <- if (!is.null(edge)) {
-      options(blocksimr.stop_on_close = TRUE)
-      function(url) system2(edge, c(paste0("--app=", url), "--new-window"), wait = FALSE)
-    } else {
-      TRUE
+    opener <- function(url) {
+      # closing an app window ends the session: stop the app with it. A browser
+      # tab is left alone, since a reload also ends the session.
+      if (open_window(url)) options(blocksimr.stop_on_close = TRUE)
     }
   }
   shiny::runApp(app, port = port, launch.browser = opener)
+}
+
+# Open url in the user's default browser, as an app window (no tabs or address
+# bar) when that browser is Chromium-based. Never RStudio's viewer, which cannot
+# run the editor well. Returns TRUE if an app window was opened.
+open_window <- function(url) {
+  app <- tryCatch(app_window(url), error = function(e) NULL)
+  if (!is.null(app)) {
+    system2(app$cmd, app$args, wait = FALSE, stdout = FALSE, stderr = FALSE)
+    return(TRUE)
+  }
+  if (.Platform$OS.type == "windows") {
+    get("shell.exec", envir = baseenv())(url) # Windows only: not in base elsewhere
+  } else if (Sys.info()[["sysname"]] == "Darwin") {
+    system2("open", shQuote(url), wait = FALSE)
+  } else {
+    system2("xdg-open", shQuote(url), wait = FALSE, stdout = FALSE, stderr = FALSE)
+  }
+  FALSE
+}
+
+# The command that opens url as an app window in the user's default browser, as
+# list(cmd, args), or NULL when the default browser is not Chromium-based.
+app_window <- function(url) {
+  flags <- c(paste0("--app=", url), "--new-window")
+  if (.Platform$OS.type == "windows") {
+    exe <- chromium_browser()
+    return(if (is.null(exe)) NULL else list(cmd = exe, args = flags))
+  }
+  if (Sys.info()[["sysname"]] == "Darwin") {
+    id <- default_browser_mac()
+    chromium <- c("com.google.chrome", "com.microsoft.edgemac", "com.brave.browser",
+                  "com.vivaldi.vivaldi", "org.chromium.chromium")
+    if (is.null(id) || !(tolower(id) %in% chromium)) return(NULL)
+    return(list(cmd = "open", args = c("-n", "-b", id, "--args", shQuote(flags))))
+  }
+  exe <- default_browser_linux()
+  if (is.null(exe)) NULL else list(cmd = exe, args = shQuote(flags))
+}
+
+# Windows: path of the default browser if it is Chromium-based, or NULL. If
+# Windows cannot say which browser is the default, Edge (part of Windows) is used.
+chromium_browser <- function() {
+  default <- default_browser_windows()
+  if (!is.null(default)) {
+    chromium <- c("chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe", "chromium.exe")
+    return(if (tolower(basename(default)) %in% chromium) default else NULL)
+  }
+  find_edge()
+}
+
+# macOS: bundle id of the app that opens https links, or NULL (Safari, the
+# system default, has no entry).
+default_browser_mac <- function() {
+  out <- suppressWarnings(system2("defaults", c("read",
+    "com.apple.LaunchServices/com.apple.launchservices.secure", "LSHandlers"),
+    stdout = TRUE, stderr = FALSE))
+  mac_https_handler(out)
+}
+
+# Parse `defaults read ... LSHandlers` output. Splitting at "}" keeps each
+# handler's keys together: the nested LSHandlerPreferredVersions dictionary sorts
+# before them and closes first.
+mac_https_handler <- function(out) {
+  entries <- strsplit(paste(out, collapse = " "), "}", fixed = TRUE)[[1]]
+  hit <- grep("LSHandlerURLScheme = https;", entries, fixed = TRUE, value = TRUE)
+  if (!length(hit)) return(NULL)
+  id <- regmatches(hit[1], regexec('LSHandlerRoleAll = "?([^";]+)"?;', hit[1]))[[1]][2]
+  if (is.na(id)) NULL else id
+}
+
+# Linux: executable of the default browser if it is Chromium-based, or NULL.
+default_browser_linux <- function() {
+  if (!nzchar(Sys.which("xdg-settings"))) return(NULL)
+  desk <- suppressWarnings(system2("xdg-settings", c("get", "default-web-browser"),
+                                   stdout = TRUE, stderr = FALSE))
+  desk <- sub("\\.desktop$", "", trimws(desk[1]))
+  if (is.na(desk) || !grepl("chrom|edge|brave|vivaldi", desk, ignore.case = TRUE)) return(NULL)
+  cands <- c(desk, "google-chrome", "google-chrome-stable", "chromium", "chromium-browser",
+             "microsoft-edge", "microsoft-edge-stable", "brave-browser", "vivaldi-stable")
+  paths <- Sys.which(cands)
+  paths <- paths[nzchar(paths)]
+  if (length(paths)) unname(paths[1]) else NULL
+}
+
+# The program Windows opens https links with, or NULL if it cannot be read.
+default_browser_windows <- function() {
+  tryCatch({
+    prog <- utils::readRegistry(
+      "Software\\Microsoft\\Windows\\Shell\\Associations\\UrlAssociations\\https\\UserChoice",
+      hive = "HCU")$ProgId
+    cmd <- utils::readRegistry(paste0(prog, "\\shell\\open\\command"), hive = "HCR")[["(Default)"]]
+    exe <- sub('^"([^"]+)".*$', "\\1", cmd)
+    if (identical(exe, cmd)) exe <- sub("\\s.*$", "", cmd)
+    if (file.exists(exe)) exe else NULL
+  }, error = function(e) NULL)
 }
 
 find_edge <- function() {
