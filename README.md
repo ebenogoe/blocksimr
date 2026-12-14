@@ -60,6 +60,18 @@ value you set, and the exact code the block writes.
 
 <img src="man/figures/block-help.png" alt="Properties pane with AlphaSimR help for selectCross" width="720">
 
+### See the breeding scheme
+
+The **Diagram** tab draws the program as a breeding scheme and redraws it whenever a block
+changes. Populations appear as boxes with their size, and each step between them (crossing,
+selection, phenotyping, genomic prediction) appears as a labelled tag. Breeding cycles appear as
+frames, with an arrow back to where the next cycle starts. Traits, heritability and SNP chips are
+summarised at the top. This makes it easy to confirm that the blocks describe the scheme you
+intended. Clicking any part of the diagram selects the block behind it, and the diagram can be
+saved as SVG or PNG for slides, posters and papers.
+
+![The Diagram tab showing phenotypic and genomic selection run side by side](man/figures/diagram.png)
+
 ### Run, track and compare
 
 **Run** executes the program in a separate R session, so the window stays responsive. Long runs
@@ -94,7 +106,7 @@ pane lets you confirm that the data loaded correctly.
 ### Export everything
 
 The **Export** menu saves the R script, tracked metrics, population summaries and individual
-records as CSV, the plot as PNG or SVG, all R objects as `.RData`, or everything in one `.zip`
+records as CSV, the plot and the scheme diagram as PNG or SVG, all R objects as `.RData`, or everything in one `.zip`
 with a README that describes each file.
 
 <img src="man/figures/export-menu.png" alt="The Export menu" width="560">

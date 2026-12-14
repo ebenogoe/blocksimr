@@ -279,6 +279,15 @@
       hovermode: 'closest',
       annotations: [],
     };
+    if (st.legend === 'bottom') {
+      // place the legend a fixed number of pixels below the tick labels and the x
+      // title (a fraction of the height alone overlaps them in a short pane), and
+      // reserve the margin for it so plotly does not resize the plot around it
+      const below = 4 + st.tickSize * PX * 1.3 + 4 + ((set.xlab || '').trim() ? st.axisSize * PX * 1.3 + 4 : 0) + 2;
+      layout.margin.b = 10 + below + st.legendSize * PX * 1.6;
+      const plotH = Math.max(60, height - layout.margin.t - layout.margin.b);
+      layout.legend.y = -below / plotH;
+    }
     if (title) {
       layout.title = { text: esc(title) + (sub ? '<br><span style="font-size:' + (st.titleSize * PX * 0.8).toFixed(1) + 'px;font-weight:normal">' + esc(sub) + '</span>' : ''),
         x: st.titleAlign === 'center' ? 0.5 : 0.01, xanchor: st.titleAlign === 'center' ? 'center' : 'left',
