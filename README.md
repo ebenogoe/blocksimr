@@ -50,9 +50,9 @@ Blocks cover:
 - **Genomic prediction:** RR-BLUP models, EBVs
 
 Blocks connect only where the code would make sense: a number cannot go into a population
-input, for example. The **R
-Code** tab shows the generated script as you build. **All arguments** reveals every AlphaSimR
-option on the blocks, so the app grows with the user.
+input, for example. The **R Code** tab shows the generated script as you build. **All
+arguments** reveals every AlphaSimR option on the blocks, and can be turned on as the user
+becomes comfortable with more options and flexibility.
 
 ### AlphaSimR's documentation, built in
 
