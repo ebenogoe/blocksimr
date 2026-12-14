@@ -150,9 +150,11 @@ an address bar.
 remotes::install_github("ebenogoe/blocksimr")
 ```
 
-While the repository is private, `install_github()` needs a GitHub token with access to it
-(`auth_token = gitcreds::gitcreds_get()$password`, or set `GITHUB_PAT`). To use your own marker
-data, also install FounderForge with `remotes::install_github("ebenogoe/FounderForge")`.
+To use your own marker data, also install FounderForge:
+
+```r
+remotes::install_github("ebenogoe/FounderForge")
+```
 
 ## Getting started
 
