@@ -28,6 +28,9 @@ blocksimr_app <- function() {
 #' Chrome, Microsoft Edge or another Chromium browser, the editor gets a window of
 #' its own, with no tabs or address bar. Other browsers (Firefox, Safari) open it
 #' in a new tab. On Windows, if the default browser cannot be found, Edge is used.
+#' If no browser can be opened on this computer (for example on RStudio Server),
+#' the editor opens wherever R would normally show a Shiny app, such as RStudio's
+#' viewer.
 #'
 #' Simulations run in a separate background R session, so the editor stays
 #' responsive and a running simulation can be stopped. On Windows, closing the
@@ -56,21 +59,52 @@ launch <- function(port = NULL, browser = TRUE) {
 }
 
 # Open url in the user's default browser, as an app window (no tabs or address
-# bar) when that browser is Chromium-based. Never RStudio's viewer, which cannot
-# run the editor well. Returns TRUE if an app window was opened.
+# bar) when that browser is Chromium-based. RStudio's viewer is the last resort:
+# used only when no browser can be opened on this machine (no browser installed,
+# no desktop, or RStudio Server, where the browser is on another computer).
+# Returns TRUE if an app window was opened.
 open_window <- function(url) {
+  if (!local_desktop()) return(open_fallback(url))
   app <- tryCatch(app_window(url), error = function(e) NULL)
   if (!is.null(app)) {
-    system2(app$cmd, app$args, wait = FALSE, stdout = FALSE, stderr = FALSE)
-    return(TRUE)
+    status <- tryCatch(system2(app$cmd, app$args, wait = FALSE, stdout = FALSE, stderr = FALSE),
+                       error = function(e) 1L)
+    if (identical(as.integer(status), 0L)) return(TRUE)
   }
-  if (.Platform$OS.type == "windows") {
-    get("shell.exec", envir = baseenv())(url) # Windows only: not in base elsewhere
-  } else if (Sys.info()[["sysname"]] == "Darwin") {
-    system2("open", shQuote(url), wait = FALSE)
-  } else {
-    system2("xdg-open", shQuote(url), wait = FALSE, stdout = FALSE, stderr = FALSE)
-  }
+  if (!open_default(url)) open_fallback(url)
+  FALSE
+}
+
+# Open url in a tab of the default browser. FALSE if that is not possible.
+open_default <- function(url) {
+  opened <- tryCatch({
+    if (.Platform$OS.type == "windows") {
+      get("shell.exec", envir = baseenv())(url) # Windows only: not in base elsewhere
+      TRUE
+    } else if (Sys.info()[["sysname"]] == "Darwin") {
+      identical(as.integer(system2("open", shQuote(url), stdout = FALSE, stderr = FALSE)), 0L)
+    } else if (nzchar(Sys.which("xdg-open"))) {
+      system2("xdg-open", shQuote(url), wait = FALSE, stdout = FALSE, stderr = FALSE)
+      TRUE
+    } else {
+      FALSE
+    }
+  }, error = function(e) FALSE, warning = function(w) FALSE)
+  isTRUE(opened)
+}
+
+# Whether a browser on this computer can show the editor: not on RStudio Server
+# (or Posit Workbench), and on Linux only with a graphical desktop.
+local_desktop <- function() {
+  if (identical(Sys.getenv("RSTUDIO_PROGRAM_MODE"), "server")) return(FALSE)
+  if (.Platform$OS.type == "windows" || Sys.info()[["sysname"]] == "Darwin") return(TRUE)
+  nzchar(Sys.getenv("DISPLAY")) || nzchar(Sys.getenv("WAYLAND_DISPLAY"))
+}
+
+# Last resort: whatever R would normally use, which in RStudio is its viewer.
+open_fallback <- function(url) {
+  viewer <- getOption("shiny.launch.browser")
+  if (is.function(viewer)) viewer(url) else utils::browseURL(url)
   FALSE
 }
 

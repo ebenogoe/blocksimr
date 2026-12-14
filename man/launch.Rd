@@ -19,6 +19,9 @@ Opens the editor in your default web browser. If that browser is Google
 Chrome, Microsoft Edge or another Chromium browser, the editor gets a window of
 its own, with no tabs or address bar. Other browsers (Firefox, Safari) open it
 in a new tab. On Windows, if the default browser cannot be found, Edge is used.
+If no browser can be opened on this computer (for example on RStudio Server),
+the editor opens wherever R would normally show a Shiny app, such as RStudio's
+viewer.
 }
 \details{
 Simulations run in a separate background R session, so the editor stays
