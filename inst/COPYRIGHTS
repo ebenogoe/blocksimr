@@ -1,0 +1,22 @@
+blocksimr is licensed under GPL (>= 3). It includes the following third-party
+components, each under its own licence.
+
+Blockly 13.5.1 (unmodified)
+  Files:     inst/app/www/blockly/
+  Copyright: Google LLC; Raspberry Pi Foundation; Massachusetts Institute of
+             Technology (parts)
+  Licence:   Apache License 2.0, see inst/app/www/blockly/LICENSE
+  Source:    https://github.com/RaspberryPiFoundation/blockly
+
+Lucide icons (selected icons, as SVG paths)
+  Files:     inst/app/www/js/icons.js
+  Copyright: Lucide Icons and Contributors; parts from Feather, Cole Bemis
+  Licence:   ISC and MIT, see inst/licenses/lucide-LICENSE.txt
+  Source:    https://lucide.dev
+
+AlphaSimR 1.6.1 help text (titles, descriptions and argument descriptions,
+extracted from the package's help files)
+  Files:     inst/app/www/docs/alphasimr-docs.json
+  Copyright: R Chris Gaynor
+  Licence:   MIT, see inst/licenses/AlphaSimR-LICENSE.txt
+  Source:    https://cran.r-project.org/package=AlphaSimR

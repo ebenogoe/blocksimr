@@ -1,9 +1,11 @@
 # A persistent background R session that runs generated scripts without freezing
-# the UI. Output is streamed through pipes; Stop sends an interrupt.
+# the UI. Output is streamed through pipes; Stop sends an interrupt, and ends the
+# session if the run has not stopped `grace` seconds later.
 
-new_runner <- function() {
+new_runner <- function(grace = 3) {
   rs <- NULL
   busy <- FALSE
+  stop_at <- NULL  # when Stop was pressed
   alphasimr_version <- NA_character_
 
   start <- function() {
@@ -23,6 +25,7 @@ new_runner <- function() {
     if (busy) return(FALSE)
     rs$call(worker_run, list(code))
     busy <<- TRUE
+    stop_at <<- NULL
     TRUE
   }
 
@@ -37,7 +40,17 @@ new_runner <- function() {
                   result = list(ok = FALSE, error = "The R worker stopped unexpectedly and will be restarted."),
                   summary = NULL))
     }
-    if (rs$poll_process(0) != "ready") return(list(out = out, done = FALSE))
+    if (rs$poll_process(0) != "ready") {
+      if (is.null(stop_at) || as.numeric(difftime(Sys.time(), stop_at, units = "secs")) < grace) {
+        return(list(out = out, done = FALSE))
+      }
+      # Interrupts do not reach every run: some code ignores them, and so does R
+      # when the program that started it does. The next run starts a new session.
+      rs$kill()
+      busy <<- FALSE
+      return(list(out = out, done = TRUE, result = list(ok = FALSE, stopped = TRUE, error = "Stopped."),
+                  summary = NULL))
+    }
     msg <- rs$read()
     if (is.null(msg)) return(list(out = out, done = FALSE))
     busy <<- FALSE
@@ -62,7 +75,10 @@ new_runner <- function() {
   }
 
   stop_run <- function() {
-    if (!is.null(rs) && busy) rs$interrupt()
+    if (!is.null(rs) && busy) {
+      if (is.null(stop_at)) stop_at <<- Sys.time()
+      rs$interrupt()
+    }
     invisible(TRUE)
   }
 

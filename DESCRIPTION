@@ -1,15 +1,29 @@
 Package: blocksimr
 Type: Package
 Title: Block-Based Visual Editor for 'AlphaSimR' Breeding Simulations
-Version: 0.0.1
-Authors@R: person("Ebenezer", "Ogoe", role = c("aut", "cre"),
-    email = "ebenezerogoe@gmail.com",
-    comment = "Department of Agronomy and Horticulture, University of Nebraska-Lincoln")
+Version: 0.1.0
+Authors@R: c(
+    person("Ebenezer", "Ogoe", role = c("aut", "cre", "cph"),
+      email = "ebenezerogoe@gmail.com",
+      comment = "Department of Agronomy and Horticulture, University of Nebraska-Lincoln"),
+    person("R. Chris", "Gaynor", role = c("ctb", "cph"),
+      comment = "AlphaSimR help text shown in the editor"),
+    person("Google LLC", role = "cph", comment = "Bundled Blockly library"),
+    person("Raspberry Pi Foundation", role = "cph", comment = "Bundled Blockly library"),
+    person("Massachusetts Institute of Technology", role = "cph",
+      comment = "Parts of the bundled Blockly library"),
+    person("Lucide Icons and Contributors", role = "cph", comment = "Bundled Lucide icons"),
+    person("Cole", "Bemis", role = "cph",
+      comment = "Feather icons, included in Lucide"))
 Description: A visual block editor for designing 'AlphaSimR' breeding program
-    simulations without writing R code. Blocks are translated into a standard
-    'AlphaSimR' R script, which is run in a background R session; results are
-    shown as plots and a population inspector, and the script can be exported.
+    simulations (Gaynor et al., 2021, <doi:10.1093/g3journal/jkaa017>). Blocks
+    are translated into a standard 'AlphaSimR' R script, which is run in a
+    background R session; results are shown as plots and a population
+    inspector, and the script can be exported. Founder populations prepared
+    from real marker data with the optional 'FounderForge' package, available
+    from <https://github.com/ebenogoe/FounderForge>, can be loaded directly.
 License: GPL (>= 3)
+Copyright: file inst/COPYRIGHTS
 URL: https://github.com/ebenogoe/blocksimr
 BugReports: https://github.com/ebenogoe/blocksimr/issues
 Encoding: UTF-8
@@ -28,6 +42,5 @@ Suggests:
     FounderForge,
     tcltk,
     testthat (>= 3.0.0)
-Remotes: ebenogoe/FounderForge
 Config/testthat/edition: 3
 RoxygenNote: 7.3.3

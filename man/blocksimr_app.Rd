@@ -17,8 +17,8 @@ host, or to deploy it to Shiny Server. Most users want [launch()] instead.
 \examples{
 app <- blocksimr_app()
 class(app)
-\dontrun{
-shiny::runApp(app, port = 8790)
+if (interactive()) {
+  shiny::runApp(app, port = 8790)
 }
 }
 \seealso{

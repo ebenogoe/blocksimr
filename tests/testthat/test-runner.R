@@ -19,7 +19,7 @@ test_that("runner streams output, reports errors, stops, and recovers", {
   # normal run with output and a population left behind
   expect_true(runner$run(paste(
     "founderPop <- quickHaplo(nInd = 20, nChr = 1, segSites = 20)",
-    "SP <- SimParam$new(founderPop); SP$addTraitA(5); SP$setVarE(h2 = 0.5)",
+    "SP <- SimParam$new(founderPop); SP$nThreads <- 1L; SP$addTraitA(5); SP$setVarE(h2 = 0.5)",
     "pop <- newPop(founderPop)",
     "cat('hello from worker\\n')", sep = "\n")))
   expect_false(runner$run("1"))            # busy: second run refused
@@ -52,13 +52,29 @@ test_that("runner streams output, reports errors, stops, and recovers", {
   expect_match(p$all_out, "alive")
 })
 
+test_that("stop ends a run that ignores interrupts, and the next run works", {
+  runner <- new_runner(grace = 1)
+  on.exit(runner$close())
+  runner$start()
+  runner$run("repeat tryCatch(Sys.sleep(60), interrupt = function(e) NULL)")
+  Sys.sleep(1)
+  runner$stop()
+  p <- wait_done(runner, timeout = 15)
+  expect_true(isTRUE(p$result$stopped))
+  expect_false(runner$is_busy())
+  expect_true(runner$run("cat('alive\\n')"))
+  p <- wait_done(runner)
+  expect_true(p$result$ok)
+  expect_match(p$all_out, "alive")
+})
+
 test_that("exports read what the last run left behind", {
   runner <- new_runner()
   on.exit(runner$close())
   runner$start()
   runner$run(paste(
     "founderPop <- quickHaplo(nInd = 20, nChr = 1, segSites = 20)",
-    "SP <- SimParam$new(founderPop); SP$addTraitA(5); SP$setVarE(h2 = 0.5)",
+    "SP <- SimParam$new(founderPop); SP$nThreads <- 1L; SP$addTraitA(5); SP$setVarE(h2 = 0.5)",
     "pop <- newPop(founderPop)",
     "pop2 <- randCross(pop, nCrosses = 5, nProgeny = 2)",
     ".bsr_results <- data.frame(stat = 'meanG', series = 'pop', step = 1L, trait = 1L, value = 0.1)",

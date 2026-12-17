@@ -1,5 +1,5 @@
 test_that("every block argument is a real argument of the AlphaSimR function it calls", {
-  spec <- node_json("spec_json.js")
+  spec <- jsonlite::fromJSON(test_path("fixtures", "spec.json"), simplifyVector = FALSE)
   expect_gt(length(spec), 20)
   for (s in spec) {
     fn <- if (startsWith(s$call, "SP$")) {
@@ -14,4 +14,9 @@ test_that("every block argument is a real argument of the AlphaSimR function it 
       expect_true(a %in% f || "..." %in% f, info = sprintf("%s (%s): %s", s$type, s$call, a))
     }
   }
+})
+
+test_that("the stored block spec is up to date", {
+  expect_identical(node_json("spec_json.js"),
+                   jsonlite::fromJSON(test_path("fixtures", "spec.json"), simplifyVector = FALSE))
 })

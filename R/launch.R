@@ -9,8 +9,8 @@
 #' @examples
 #' app <- blocksimr_app()
 #' class(app)
-#' \dontrun{
-#' shiny::runApp(app, port = 8790)
+#' if (interactive()) {
+#'   shiny::runApp(app, port = 8790)
 #' }
 #' @export
 blocksimr_app <- function() {
@@ -47,6 +47,8 @@ blocksimr_app <- function() {
 #' @export
 launch <- function(port = NULL, browser = TRUE) {
   app <- blocksimr_app()
+  old <- options(blocksimr.stop_on_close = getOption("blocksimr.stop_on_close"))
+  on.exit(options(old), add = TRUE)
   opener <- FALSE
   if (isTRUE(browser)) {
     opener <- function(url) {

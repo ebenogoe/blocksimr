@@ -24,7 +24,17 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Ebenezer Ogoe \email{ebenezerogoe@gmail.com} (Department of Agronomy and Horticulture, University of Nebraska-Lincoln)
+\strong{Maintainer}: Ebenezer Ogoe \email{ebenezerogoe@gmail.com} (Department of Agronomy and Horticulture, University of Nebraska-Lincoln) [copyright holder]
+
+Other contributors:
+\itemize{
+  \item R. Chris Gaynor (AlphaSimR help text shown in the editor) [contributor, copyright holder]
+  \item Google LLC (Bundled Blockly library) [copyright holder]
+  \item Raspberry Pi Foundation (Bundled Blockly library) [copyright holder]
+  \item Massachusetts Institute of Technology (Parts of the bundled Blockly library) [copyright holder]
+  \item Lucide Icons and Contributors (Bundled Lucide icons) [copyright holder]
+  \item Cole Bemis (Feather icons, included in Lucide) [copyright holder]
+}
 
 }
 \keyword{internal}

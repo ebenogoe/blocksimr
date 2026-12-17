@@ -32,6 +32,7 @@ code <- "
 library(AlphaSimR)
 founders <- quickHaplo(nInd = 50, nChr = 1, segSites = 50)
 SP <- SimParam$new(founders)
+SP$nThreads <- 1L
 SP$addTraitA(nQtlPerChr = 10)
 SP$setVarE(h2 = 0.5)
 pop <- newPop(founders)

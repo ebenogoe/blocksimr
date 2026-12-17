@@ -5,3 +5,6 @@
 ^README\.md$
 ^LICENSE\.md$
 ^\.[^/]+$
+^cran-comments\.md$
+^README_draft\.txt$
+^CRAN-SUBMISSION$

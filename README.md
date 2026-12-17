@@ -182,3 +182,4 @@ Ebenezer Ogoe, Department of Agronomy and Horticulture, University of Nebraska-L
 
 GPL (≥ 3). Includes [Blockly](https://github.com/google/blockly) (Apache 2.0) and
 [Lucide](https://lucide.dev) icons (ISC); plots use plotly.js (MIT) through the plotly R package.
+The help shown for each block is taken from AlphaSimR's documentation (MIT).

@@ -43,8 +43,9 @@ test_that("the folder dialog can be replaced, and cancelling returns NULL", {
 test_that("a program on a FounderForge run validates and runs", {
   run <- fake_ff_run()
   info <- ff_run_info(run)
-  www <- file.path(test_path("..", ".."), "inst", "app", "www")
-  doc <- jsonlite::fromJSON(file.path(www, "templates", "01_phenotypic_selection.bsim"), simplifyVector = FALSE)
+  doc <- jsonlite::fromJSON(
+    system.file("app", "www", "templates", "01_phenotypic_selection.bsim", package = "blocksimr"),
+    simplifyVector = FALSE)
   start <- doc$workspace$blocks$blocks[[1]]
   # start -> quickHaplo -> SimParam -> trait -> varE -> rest: replace the first four
   rest <- start$`next`$block$`next`$block$`next`$block$`next`$block$`next`
